@@ -18,7 +18,7 @@
   "TE/25-26/196|20LCA12BR002|20LCA12BR002_SP4": {
     "hold_periods": [
       {
-        "hold_removed": null,
+        "hold_removed": "2026-11-27",
         "hold_start": "2026-10-29"
       }
     ]
@@ -26,7 +26,7 @@
   "TE/25-26/196|20LCA13BR002|20LCA13BR002_SP4": {
     "hold_periods": [
       {
-        "hold_removed": null,
+        "hold_removed": "2026-11-27",
         "hold_start": "2026-10-29"
       }
     ]
@@ -42,7 +42,7 @@
   "TE/25-26/196|20LDK01BR019|20LDK01BR019_SP1": {
     "hold_periods": [
       {
-        "hold_removed": null,
+        "hold_removed": "2026-11-27",
         "hold_start": "2026-11-04"
       }
     ]
@@ -98,7 +98,7 @@
   "TE/25-26/196|20MAL12BR004|20MAL12BR004_SP2": {
     "hold_periods": [
       {
-        "hold_removed": null,
+        "hold_removed": "2026-11-18",
         "hold_start": "2026-11-18"
       }
     ]
@@ -106,8 +106,16 @@
   "TE/25-26/196|20MAV71BR004|20MAV71BR004_SP1": {
     "hold_periods": [
       {
-        "hold_removed": null,
+        "hold_removed": "2026-11-16",
         "hold_start": "2026-11-16"
+      }
+    ]
+  },
+  "TE/25-26/196|20MAW10BR002|20MAW10BR002_SP4": {
+    "hold_periods": [
+      {
+        "hold_removed": null,
+        "hold_start": "2026-11-27"
       }
     ]
   },
@@ -122,7 +130,7 @@
   "TE/25-26/196|21EKG70BR022|21EKG70BR022_SP17": {
     "hold_periods": [
       {
-        "hold_removed": null,
+        "hold_removed": "2026-11-27",
         "hold_start": "2026-11-18"
       }
     ]
@@ -132,6 +140,14 @@
       {
         "hold_removed": null,
         "hold_start": "2026-10-05"
+      }
+    ]
+  },
+  "TE/25-26/196|21PGB32BR406|21PGB32BR406_SP1": {
+    "hold_periods": [
+      {
+        "hold_removed": null,
+        "hold_start": "2026-11-26"
       }
     ]
   },
@@ -511,11 +527,27 @@
       }
     ]
   },
+  "TJ/25-26/207|251335_1A_IP001_035|251335-1A-IP-035-01": {
+    "hold_periods": [
+      {
+        "hold_removed": null,
+        "hold_start": "2026-11-23"
+      }
+    ]
+  },
   "TJ/25-26/207|251335_1A_LP001_044|251335-1A-LP-044-01": {
     "hold_periods": [
       {
         "hold_removed": "2026-11-02",
         "hold_start": "2026-11-02"
+      }
+    ]
+  },
+  "TJ/25-26/207|251337_1A_IP002_055|251337-1A-IP-055-08": {
+    "hold_periods": [
+      {
+        "hold_removed": null,
+        "hold_start": "2026-11-27"
       }
     ]
   },
