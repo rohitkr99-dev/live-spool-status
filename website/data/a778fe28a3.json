@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-11-30T14:10:00.017738",
+  "generated_at": "2026-11-30T20:49:22.895025",
   "master_spools": [
     {
       "Composite Key": "TJ/25-26/172|1-V17556-PIND-0005|1-LHP-X169-01",
@@ -758607,7 +758607,7 @@
     }
   ],
   "dashboard_summary": {
-    "generated_at": "2026-11-30T14:09:52.811352",
+    "generated_at": "2026-11-30T20:49:13.029640",
     "kpis": {
       "total_spools": 18062,
       "planned": 13638,
