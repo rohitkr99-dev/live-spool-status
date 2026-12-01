@@ -139,6 +139,9 @@ UNASSIGNED = "Unassigned"
 # (that array, not this dict's key order, decides what the fabline
 # actually renders and where). See generate_dashboard_summary().
 PLANNED_NEXT_WEEK_LABEL = "Spools Planned in Next Week"
+# Loose spools (no joints and no Inch Dia - the Production page's own rule, production/classify.py) have nothing to fit up or weld, so they are
+# counted on their own until PDQC (2026-12-01, per the person).
+LOOSE_LABEL = "Loose (awaiting PDQC)"
 
 # Age buckets for the ageing-distribution style summaries - mirrors
 # website/js/config.js -> SPOOL_STATUS_CONFIG.ageingBuckets exactly
@@ -376,6 +379,23 @@ class SummaryEngine:
     # dashboard_summary.json
     # -----------------------------------------------------
 
+    def _loose_mask(self, dataframe: pd.DataFrame) -> pd.Series:
+        """Zero (or blank) Total Joints AND zero (or blank) Inch Dia."""
+
+        if TOTAL_JOINTS not in dataframe.columns or "Inch Dia" not in dataframe.columns:
+            return pd.Series(False, index=dataframe.index)
+        joints = pd.to_numeric(dataframe[TOTAL_JOINTS], errors="coerce").fillna(0)
+        inch_dia = pd.to_numeric(dataframe["Inch Dia"], errors="coerce").fillna(0)
+        return (joints == 0) & (inch_dia == 0)
+
+    def _stages_up_to_pdqc(self) -> list[str]:
+        names = []
+        for stage in self.stages:
+            names.append(stage.display_name)
+            if stage.name == "PDQC":
+                return names
+        return []
+
     def _fabline_block(self, dataframe: pd.DataFrame):
         """
         The Fabrication Line numbers for one set of spools: the per-stage
@@ -415,6 +435,7 @@ class SummaryEngine:
         # exactly as before.
         first_stage_name = self.stages[0].display_name if self.stages else None
         planned_next_week_count = 0
+        planned_next_week_mask = pd.Series(False, index=dataframe.index)
         if first_stage_name and first_stage_name in stage_counts:
             # Widened 2026-09-25, per the person: every spool whose
             # planned Week is AFTER the current fiscal week counts
@@ -452,6 +473,18 @@ class SummaryEngine:
             planned_next_week_count = int(planned_next_week_mask.sum())
             stage_counts[first_stage_name] -= planned_next_week_count
 
+        # Loose spools waiting for PDQC leave the Fit-Up / Welding / PDQC counts for their own card. Those planned for a later week stay under
+        # "planned in future weeks".
+        loose_mask = (
+            ~on_hold_mask
+            # no week and no planned start gives <NA> above, which means "not planned later"
+            & ~planned_next_week_mask.fillna(False).astype(bool)
+            & self._loose_mask(dataframe)
+            & dataframe[CURRENT_STAGE].isin(self._stages_up_to_pdqc())
+        )
+        for stage_name, count in dataframe.loc[loose_mask, CURRENT_STAGE].value_counts().items():
+            stage_counts[stage_name] -= int(count)
+
         ordered_stage_names = self.stage_display_order + [
             name for name in stage_counts
             if name not in self.stage_display_order
@@ -461,6 +494,7 @@ class SummaryEngine:
             for name in ordered_stage_names
         }
         current_stage_distribution[PLANNED_NEXT_WEEK_LABEL] = planned_next_week_count
+        current_stage_distribution[LOOSE_LABEL] = int(loose_mask.sum())
 
         # "Holds & Reworks" reconciliation strip (2026-08-20, per the
         # person's earlier request - this got sidetracked into the
@@ -876,6 +910,7 @@ class SummaryEngine:
             ]
 
         records = []
+        loose = self._loose_mask(working)
 
         for index in range(len(self.stages) - 1):
 
@@ -903,6 +938,8 @@ class SummaryEngine:
                 "_days": pd.to_numeric(ages, errors="coerce"),
             })
             stage_frame = stage_frame[stage_frame["_days"].notna()]
+            if stage.name in ("Fit-Up", "Welding"):   # loose spools have no fit-up or welding to age
+                stage_frame = stage_frame[~loose.loc[stage_frame.index]]
             stage_frame["_days"] = stage_frame["_days"].clip(
                 lower=self.negative_age_value
             )

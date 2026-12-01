@@ -2628,3 +2628,11 @@ fittings received (a spool with none counts), handed over as the spool count doe
 
 On the person's request: both home-page cards now show Live (Cutting was Testing, the tracker Coming Soon). The Cutting page's Testing badge and "keep using your master
 workbook" wording are removed; "Check each plan before cutting." stays.
+
+### 2026-12-01 - Loose spools counted on their own
+
+Person's rule: loose spools (0 joints and 0 Inch Dia) are counted separately and are not Fit-up or Welding data. Projects page: new "Loose (awaiting PDQC)" fabrication-line
+box (loose planned for later weeks stay under "planned in future weeks"), "Under PDQC" renamed "Fab Spool under PDQC", loose left out of Fit-Up / Welding stage ageing.
+Production page: Welding In Progress / Not Started leave loose out; new Loose spools card (awaiting PDQC / planned later / painting to packing / packed or dispatched).
+Also fixed on the way: a spool with no week and no planned start gave <NA> in the "planned later" mask.
+Not changed: the Project / Weekly progress charts still show loose spools under their current stage.
