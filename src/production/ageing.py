@@ -81,6 +81,8 @@ class SpoolRecord:
     planned_start_source: str | None = None
     stage_dates: dict[str, date | None] = field(default_factory=dict)
     welding_status: str = ""
+    # any fit-up or welding recorded: Line History if the spool is listed there, else Fit-Up DB / Welding DB
+    work_started: bool = False
     stage_actual_days: dict[str, int | None] = field(default_factory=dict)
     project_name: str = ""
     current_stage: str | None = None
@@ -128,6 +130,7 @@ def build_spool_records(
     rules: dict,
     siop_planned_df=None,
     hold_tracking_path=hold_ledger.DEFAULT_HOLD_LEDGER_PATH,
+    fitup_db_lookup=None,
 ) -> tuple[list[SpoolRecord], int]:
     """
     Returns (records, excluded_not_released_count). See Rule 0 in
@@ -221,6 +224,11 @@ def build_spool_records(
 
         planned_start = planned_start_lookup.get(ck)
 
+        joints = line_history_lookup.get(ck)
+        work_started = joints.any_work if joints else (
+            ck in (fitup_db_lookup or {}) or ck in welding_db_lookup
+        )
+
         stage_dates: dict[str, date | None] = {
             "welding_finish": welding_finish_date,
             "pdqc": parse_date(row.get(fields["pdqc_field"])),
@@ -242,6 +250,7 @@ def build_spool_records(
             planned_start_source=planned_start_source.get(ck),
             stage_dates=stage_dates,
             welding_status=welding_status,
+            work_started=work_started,
             target_days=target_days,
             material=str(row.get(fields["material_field"]) or ""),
             spool_size=_to_float(row.get(fields["spool_size_field"])),

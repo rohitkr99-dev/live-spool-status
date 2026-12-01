@@ -8,8 +8,9 @@ from utils import today
 from test_summary import engine, sample_dataframe  # noqa: F401  (pytest fixtures)
 
 
-def _record(category, status, **dates):
+def _record(category, status, started=False, **dates):
     return SpoolRecord(
+        work_started=started,
         composite_key="k", project_code="P", project_name="P", drawing_no="D", spool_no="S", category_key=category,
         planned_start=dates.pop("planned_start", None), planned_start_source=None, stage_dates=dates, welding_status=status,
         target_days={}, material="CS", spool_size=0, inch_dia=0, quantity=1, weight=0, surface_area=0, week="",
@@ -23,7 +24,7 @@ def test_welding_kpis_leave_loose_spools_out():
         _record("loose", "finished_via_pdqc_fallback", pdqc=today()),
         _record("loose", "finished_frun", pdqc=today(), packed=today()),
         _record("sb", "not_started"),
-        _record("sb", "in_progress"),
+        _record("sb", "in_progress", started=True),
     ])
 
     assert (kpis["welding_not_started"], kpis["welding_in_progress"]) == (1, 1)

@@ -59,6 +59,7 @@ from production.logger import logger
 class ProductionSources:
     fabrication: pd.DataFrame
     master_planning: pd.DataFrame
+    fitup_db: pd.DataFrame
     welding_db: pd.DataFrame
     line_history: pd.DataFrame | None
     siop_planned: pd.DataFrame | None
@@ -124,6 +125,7 @@ def load_sources() -> ProductionSources:
     return ProductionSources(
         fabrication=fabrication,
         master_planning=planning_sheets["master_sheet"],
+        fitup_db=planning_sheets["fitup_sheet"],
         welding_db=planning_sheets["welding_sheet"],
         line_history=line_history,
         siop_planned=siop_planned,
