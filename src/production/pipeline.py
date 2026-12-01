@@ -123,6 +123,12 @@ def run(
         f"Welding DB covers {len(welding_db_lookup)} spools."
     )
 
+    # only says which spools have a Fit-Up DB entry; same shape as the Welding DB lookup
+    fitup_db_lookup = build_welding_db_lookup(
+        sources.fitup_db,
+        fields["welding_db_activity_date_field"],
+    )
+
     records, excluded_not_released = build_spool_records(
         sources.fabrication,
         sources.master_planning,
@@ -130,6 +136,7 @@ def run(
         welding_db_lookup,
         rules,
         siop_planned_df=sources.siop_planned,
+        fitup_db_lookup=fitup_db_lookup,
     )
 
     if not records:

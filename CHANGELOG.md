@@ -2642,3 +2642,10 @@ Not changed: the Project / Weekly progress charts still show loose spools under 
 "Deploy Website" failed 10 times in the last 100 runs with "No artifacts named github-pages were found". The upload reports success with an artifact ID, but the deploy
 step's lookup about 0.3 s later finds 0, and today's first upload was still not listed when the rerun looked. So the second try in `deploy.yml` uploads again (as
 `github-pages-retry`) instead of only waiting. Successful runs are unchanged. The cause is on GitHub's side; nothing published about it was found.
+
+### 2026-12-01 - Production cards: Fabrication In Progress / Not Started
+
+"Welding In Progress" showed 1,088, but 850 of those had no fit-up or weld date on any joint: the status behind it only means "listed in Line History, welding not finished, no PDQC".
+The two cards are renamed to "Fabrication In Progress" and "Fabrication Not Started" (person's wording) and split on recorded work: Line History for spools listed there, else a
+Fit-Up DB / Welding DB entry. Not Started shows how many are planned for later weeks. Welding Finish dates, ageing and charts are unchanged; the JSON keys keep their old names.
+Expected on the 2026-12-01 data: 239 in progress, 853 not started (233 later).

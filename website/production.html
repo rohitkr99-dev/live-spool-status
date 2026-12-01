@@ -116,14 +116,14 @@
         <span class="kpi-card__sub" data-i18n="production.subSpoolsCurrentStage">spools, current stage</span>
       </div>
       <div class="kpi-card" data-kpi="welding-progress">
-        <span class="kpi-card__label" data-i18n="production.kpiWeldingProgress">Welding In Progress</span>
+        <span class="kpi-card__label" data-i18n="production.kpiWeldingProgress">Fabrication In Progress</span>
         <span class="kpi-card__value" id="kpi-welding-progress">—</span>
-        <span class="kpi-card__sub" data-i18n="production.subSpools">spools</span>
+        <span class="kpi-card__sub" data-i18n="production.kpiFabRecorded">fit-up or welding recorded</span>
       </div>
       <div class="kpi-card" data-kpi="welding-not-started">
-        <span class="kpi-card__label" data-i18n="production.kpiWeldingNotStarted">Welding Not Started</span>
+        <span class="kpi-card__label" data-i18n="production.kpiWeldingNotStarted">Fabrication Not Started</span>
         <span class="kpi-card__value" id="kpi-welding-not-started">—</span>
-        <span class="kpi-card__sub" data-i18n="production.subSpools">spools</span>
+        <span class="kpi-card__sub"><span id="kpi-welding-later">—</span> <span data-i18n="production.kpiFabLater">planned for later weeks</span></span>
       </div>
       <div class="kpi-card kpi-card--loose" data-kpi="loose">
         <span class="kpi-card__label"><span data-i18n="production.kpiLoose">Loose spools (no joints)</span> - <span id="kpi-loose-total">—</span> <span data-i18n="production.kpiLooseReleased">released</span></span>
@@ -472,7 +472,7 @@
      string any time these files change. -->
 
 <script src="js/user-menu.js?v=20260920b"></script>
-<script src="js/i18n.js?v=20261201"></script>
+<script src="js/i18n.js?v=20261201b"></script>
 
 <script src="vendor/chart.umd.min.js"></script>
 <script src="vendor/chartjs-plugin-datalabels.min.js"></script>
@@ -495,7 +495,7 @@
 <script src="js/chartTheme.js?v=20260920b"></script>
 <script src="js/studio-theme.js?v=20261019"></script>
 <script src="js/production-data.js?v=20260921"></script>
-<script src="js/production-kpi.js?v=20261201"></script>
+<script src="js/production-kpi.js?v=20261201b"></script>
 <script src="js/production-filters.js?v=20260731"></script>
 <script src="js/production-charts.js?v=20261008b"></script>
 <script src="js/production-table.js?v=20260921"></script>

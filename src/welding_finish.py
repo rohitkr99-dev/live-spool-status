@@ -73,12 +73,14 @@ from utils import create_composite_key, is_empty, parse_date
 class LineHistoryInfo:
     all_frun_filled: bool
     max_frun_date: date | None
+    any_work: bool = False  # some joint has a Weld FitUp Date or Welding FRun Date
 
 
 def build_line_history_lookup(
     line_history_df: pd.DataFrame | None,
     joint_no_field: str,
     frun_field: str,
+    fitup_field: str = "Weld FitUp Date",
 ) -> dict[str, LineHistoryInfo]:
     """
     One entry per spool (Composite Key) that has at least one
@@ -112,6 +114,11 @@ def build_line_history_lookup(
         lookup[ck] = LineHistoryInfo(
             all_frun_filled=bool(all_filled) and max_date is not None,
             max_frun_date=max_date,
+            any_work=any(
+                not is_empty(v)
+                for column in (fitup_field, frun_field) if column in group
+                for v in group[column]
+            ),
         )
 
     return lookup

@@ -225,6 +225,14 @@ def build_ideal_vs_actual(
     return out
 
 
+def _planned_later(record: SpoolRecord, current_week: int) -> bool:
+    """Planned for a week after this one: the Week column, else the week of Planned Start."""
+    digits = re.search(r"\d+", record.week or "")
+    if digits:
+        return int(digits.group()) > current_week
+    return bool(record.planned_start) and fiscal_week_info(record.planned_start)["week_number"] > current_week
+
+
 def _loose_counts(records: list[SpoolRecord]) -> dict[str, int]:
     """Where the loose spools (no joints, no Inch Dia) are. "Planned later" = waiting for PDQC with a planned week after the current one."""
 
@@ -240,18 +248,21 @@ def _loose_counts(records: list[SpoolRecord]) -> dict[str, int]:
         elif dates.get("pdqc") or dates.get("release_for_painting") or dates.get("pdi_clearance"):
             counts["loose_painting_to_packing"] += 1
         else:
-            digits = re.search(r"\d+", record.week or "")
-            if digits:
-                week = int(digits.group())
-            else:
-                week = fiscal_week_info(record.planned_start)["week_number"] if record.planned_start else None
-            later = week is not None and week > current_week
+            later = _planned_later(record, current_week)
             counts["loose_planned_later" if later else "loose_awaiting_pdqc"] += 1
     return counts
 
 
 def build_kpis(records: list[SpoolRecord], excluded_not_released: int = 0) -> dict[str, Any]:
     with_anchor = [r for r in records if r.planned_start is not None]
+    # "Fabrication In Progress / Not Started" cards (2026-12-01, per the person): welding not finished,
+    # split by whether any fit-up or welding is recorded. Loose spools have no joints, so are left out.
+    unfinished = [
+        r for r in records
+        if r.welding_status in ("in_progress", "not_started") and r.category_key != "loose"
+    ]
+    not_started = [r for r in unfinished if not r.work_started]
+    current_week = fiscal_week_info(today())["week_number"]
     return {
         "total_spools": len(records),
         "excluded_not_released": excluded_not_released,
@@ -262,13 +273,9 @@ def build_kpis(records: list[SpoolRecord], excluded_not_released: int = 0) -> di
         ),
         "completed_packed": sum(1 for r in with_anchor if r.is_complete),
         "delayed": sum(1 for r in with_anchor if r.is_delayed),
-        # loose spools have no joints, so they are not welding work (2026-12-01, per the person)
-        "welding_in_progress": sum(
-            1 for r in records if r.welding_status == "in_progress" and r.category_key != "loose"
-        ),
-        "welding_not_started": sum(
-            1 for r in records if r.welding_status == "not_started" and r.category_key != "loose"
-        ),
+        "welding_in_progress": len(unfinished) - len(not_started),
+        "welding_not_started": len(not_started),
+        "welding_planned_later": sum(1 for r in not_started if _planned_later(r, current_week)),
         **_loose_counts(records),
     }
 
