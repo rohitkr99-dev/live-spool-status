@@ -289,3 +289,10 @@ table.production-table {
 @media (min-width: 901px) {
   .activity-charts-grid--two { grid-template-columns: repeat(2, 1fr); }
 }
+
+/* Loose spools card: four small figures side by side */
+.kpi-card--loose { grid-column: span 4; }
+.loose-split { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-top: auto; }
+.loose-split > div { display: flex; flex-direction: column; gap: 6px; }
+@media (max-width: 1100px) { .kpi-card--loose { grid-column: 1 / -1; } }
+@media (max-width: 520px) { .loose-split { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

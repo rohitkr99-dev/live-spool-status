@@ -8,10 +8,12 @@ charts against. No chart/rendering logic lives here - only numbers.
 
 from __future__ import annotations
 
+import re
 from statistics import mean
 from typing import Any
 
 from production.ageing import SpoolRecord, TRACKED_STAGES
+from utils import fiscal_week_info, today
 
 
 def _round1(value: float | None) -> float | None:
@@ -223,6 +225,31 @@ def build_ideal_vs_actual(
     return out
 
 
+def _loose_counts(records: list[SpoolRecord]) -> dict[str, int]:
+    """Where the loose spools (no joints, no Inch Dia) are. "Planned later" = waiting for PDQC with a planned week after the current one."""
+
+    current_week = fiscal_week_info(today())["week_number"]
+    counts = {"loose_total": 0, "loose_awaiting_pdqc": 0, "loose_planned_later": 0, "loose_painting_to_packing": 0, "loose_packed": 0}
+    for record in records:
+        if record.category_key != "loose":
+            continue
+        counts["loose_total"] += 1
+        dates = record.stage_dates
+        if dates.get("packed"):
+            counts["loose_packed"] += 1
+        elif dates.get("pdqc") or dates.get("release_for_painting") or dates.get("pdi_clearance"):
+            counts["loose_painting_to_packing"] += 1
+        else:
+            digits = re.search(r"\d+", record.week or "")
+            if digits:
+                week = int(digits.group())
+            else:
+                week = fiscal_week_info(record.planned_start)["week_number"] if record.planned_start else None
+            later = week is not None and week > current_week
+            counts["loose_planned_later" if later else "loose_awaiting_pdqc"] += 1
+    return counts
+
+
 def build_kpis(records: list[SpoolRecord], excluded_not_released: int = 0) -> dict[str, Any]:
     with_anchor = [r for r in records if r.planned_start is not None]
     return {
@@ -235,12 +262,14 @@ def build_kpis(records: list[SpoolRecord], excluded_not_released: int = 0) -> di
         ),
         "completed_packed": sum(1 for r in with_anchor if r.is_complete),
         "delayed": sum(1 for r in with_anchor if r.is_delayed),
+        # loose spools have no joints, so they are not welding work (2026-12-01, per the person)
         "welding_in_progress": sum(
-            1 for r in records if r.welding_status == "in_progress"
+            1 for r in records if r.welding_status == "in_progress" and r.category_key != "loose"
         ),
         "welding_not_started": sum(
-            1 for r in records if r.welding_status == "not_started"
+            1 for r in records if r.welding_status == "not_started" and r.category_key != "loose"
         ),
+        **_loose_counts(records),
     }
 
 

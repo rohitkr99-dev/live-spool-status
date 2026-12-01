@@ -6,6 +6,11 @@ Paste this to start the next chat cold.
 
 I'm continuing work on my `rohitkr99-dev/live-spool-status` repo (the DEE Piping Systems spool tracker). Read `CHANGELOG.md` first — it has the project's full history and reasoning. This file is just the handoff for exactly where I left off.
 
+## Loose spools counted separately (2026-12-01) - branch `loose-spools`, PR open, NOT merged
+After merge: run "Sync from Google Drive" (pages show no Loose figures until then), then compare with the expected figures from the 30-11 data: Projects Future Weeks 307
+(unchanged), Fit-Up 620, Welding 85, Loose 194, Fab Spool under PDQC 270; Production Welding In Progress 1,088, Not Started 4, Loose 865 = 194 awaiting + 74 later + 100
+painting + 497 packed. Offered next, not agreed: take loose out of the Project / Weekly progress charts' Fit-Up and Welding segments too.
+
 ## Cutting Station and SIOP Meeting Tracker are LIVE (2026-11-28, person's request)
 Home cards show Live; Cutting page Testing badge/wording removed. Older notes below that call them Testing / Coming Soon are history.
 

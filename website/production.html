@@ -29,7 +29,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;700;800;900&family=Manrope:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 
 <link rel="stylesheet" href="css/styles.css?v=20260921">
-<link rel="stylesheet" href="css/production.css?v=20261008">
+<link rel="stylesheet" href="css/production.css?v=20261201">
 <link rel="stylesheet" href="css/studio.css?v=20261019">
 </head>
 <body>
@@ -124,6 +124,15 @@
         <span class="kpi-card__label" data-i18n="production.kpiWeldingNotStarted">Welding Not Started</span>
         <span class="kpi-card__value" id="kpi-welding-not-started">—</span>
         <span class="kpi-card__sub" data-i18n="production.subSpools">spools</span>
+      </div>
+      <div class="kpi-card kpi-card--loose" data-kpi="loose">
+        <span class="kpi-card__label"><span data-i18n="production.kpiLoose">Loose spools (no joints)</span> - <span id="kpi-loose-total">—</span> <span data-i18n="production.kpiLooseReleased">released</span></span>
+        <div class="loose-split">
+          <div><span class="kpi-card__value" id="kpi-loose-awaiting-pdqc">—</span><span class="kpi-card__sub" data-i18n="production.kpiLooseAwaiting">awaiting PDQC</span></div>
+          <div><span class="kpi-card__value" id="kpi-loose-planned-later">—</span><span class="kpi-card__sub" data-i18n="production.kpiLooseLater">planned later</span></div>
+          <div><span class="kpi-card__value" id="kpi-loose-painting-to-packing">—</span><span class="kpi-card__sub" data-i18n="production.kpiLoosePainting">painting to packing</span></div>
+          <div><span class="kpi-card__value" id="kpi-loose-packed">—</span><span class="kpi-card__sub" data-i18n="production.kpiLoosePacked">packed or dispatched</span></div>
+        </div>
       </div>
     </section>
 
@@ -463,7 +472,7 @@
      string any time these files change. -->
 
 <script src="js/user-menu.js?v=20260920b"></script>
-<script src="js/i18n.js?v=20261008"></script>
+<script src="js/i18n.js?v=20261201"></script>
 
 <script src="vendor/chart.umd.min.js"></script>
 <script src="vendor/chartjs-plugin-datalabels.min.js"></script>
@@ -486,7 +495,7 @@
 <script src="js/chartTheme.js?v=20260920b"></script>
 <script src="js/studio-theme.js?v=20261019"></script>
 <script src="js/production-data.js?v=20260921"></script>
-<script src="js/production-kpi.js?v=20260731"></script>
+<script src="js/production-kpi.js?v=20261201"></script>
 <script src="js/production-filters.js?v=20260731"></script>
 <script src="js/production-charts.js?v=20261008b"></script>
 <script src="js/production-table.js?v=20260921"></script>
