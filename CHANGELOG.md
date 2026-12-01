@@ -2636,3 +2636,9 @@ box (loose planned for later weeks stay under "planned in future weeks"), "Under
 Production page: Welding In Progress / Not Started leave loose out; new Loose spools card (awaiting PDQC / planned later / painting to packing / packed or dispatched).
 Also fixed on the way: a spool with no week and no planned start gave <NA> in the "planned later" mask.
 Not changed: the Project / Weekly progress charts still show loose spools under their current stage.
+
+### 2026-12-01 - Deploy retries by itself
+
+"Deploy Website" failed 10 times in the last 100 runs with "No artifacts named github-pages were found". The upload reports success with an artifact ID, but the deploy
+step's lookup about 0.3 s later finds 0, and today's first upload was still not listed when the rerun looked. So the second try in `deploy.yml` uploads again (as
+`github-pages-retry`) instead of only waiting. Successful runs are unchanged. The cause is on GitHub's side; nothing published about it was found.
