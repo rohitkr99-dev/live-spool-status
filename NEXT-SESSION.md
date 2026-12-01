@@ -6,13 +6,13 @@ Paste this to start the next chat cold.
 
 I'm continuing work on my `rohitkr99-dev/live-spool-status` repo (the DEE Piping Systems spool tracker). Read `CHANGELOG.md` first — it has the project's full history and reasoning. This file is just the handoff for exactly where I left off.
 
-## Production cards "Fabrication In Progress / Not Started" (2026-12-01) - branch `fabrication-cards`, PR open, NOT merged
-Person approved the preview. After "merge PR N": run "Sync from Google Drive" (the figures come from the pipeline; until then the "planned for later weeks" line shows a dash),
-then check the live cards: expected about 239 in progress, 853 not started, 233 later (2026-12-01 data). Real source files are not on this machine, so only unit-tested.
+## Production cards "Fabrication In Progress / Not Started" (2026-12-01) - LIVE (PR 29 merged, synced, checked on the live page)
+Live: 239 in progress, 853 not started (233 planned later). In progress = welding not finished and some fit-up or welding recorded. Nothing left to do. Thai wording
+(กำลังผลิต / ยังไม่เริ่มผลิต) was Claude's suggestion, not yet confirmed by the shop floor. Offered earlier, not asked for: Excel list of the 607 not-started spools planned up to Week 36.
 
 ## Loose spools counted separately (2026-12-01) - LIVE (PR 27 merged, synced)
 Live data: Projects Future Weeks 307, Fit-Up 620, Welding 85, Loose 193, Fab Spool under PDQC 271 (one loose, TJ/25-26/206 V17566-PIND-0324-03, is on hold so it is in Hold);
-Production In Progress 1,088, Not Started 4, Loose 865 = 194 / 74 / 100 / 497. Offered, not agreed: take loose out of the Project / Weekly progress charts too.
+Production Loose 865 = 194 / 74 / 100 / 497. Offered, not agreed: take loose out of the Project / Weekly progress charts too.
 Deploy failures ("No artifacts named github-pages"): fix MERGED (PR 28, 2026-12-01); deploy.yml uploads again and redeploys by itself. The retry path has not run yet - a run with the "Deploy again" step executed will be its first real test.
 
 ## Cutting Station and SIOP Meeting Tracker are LIVE (2026-11-28, person's request)
