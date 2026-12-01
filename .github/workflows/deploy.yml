@@ -20,7 +20,7 @@ jobs:
   deploy:
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+      url: ${{ steps.deployment.outputs.page_url || steps.retry.outputs.page_url }}
 
     runs-on: ubuntu-latest
 
@@ -36,6 +36,28 @@ jobs:
         with:
           path: ./website
 
+      # Now and then GitHub accepts the upload above but then cannot find it ("No artifacts named
+      # github-pages were found"). It does not turn up later, so a second try has to upload again,
+      # under another name. If the second try fails too, the run fails as before.
       - name: Deploy
         id: deployment
+        continue-on-error: true
         uses: actions/deploy-pages@v5
+
+      - name: Wait before the second try
+        if: steps.deployment.outcome == 'failure'
+        run: sleep 20
+
+      - name: Upload Website again
+        if: steps.deployment.outcome == 'failure'
+        uses: actions/upload-pages-artifact@v5
+        with:
+          name: github-pages-retry
+          path: ./website
+
+      - name: Deploy again
+        id: retry
+        if: steps.deployment.outcome == 'failure'
+        uses: actions/deploy-pages@v5
+        with:
+          artifact_name: github-pages-retry

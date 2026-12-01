@@ -9,7 +9,8 @@ I'm continuing work on my `rohitkr99-dev/live-spool-status` repo (the DEE Piping
 ## Loose spools counted separately (2026-12-01) - LIVE (PR 27 merged, synced)
 Live data: Projects Future Weeks 307, Fit-Up 620, Welding 85, Loose 193, Fab Spool under PDQC 271 (one loose, TJ/25-26/206 V17566-PIND-0324-03, is on hold so it is in Hold);
 Production In Progress 1,088, Not Started 4, Loose 865 = 194 / 74 / 100 / 497. Offered, not agreed: take loose out of the Project / Weekly progress charts too.
-Recurring: "Deploy Website" sometimes fails with "No artifacts named github-pages"; `gh run rerun <id>` fixes it.
+Deploy failures ("No artifacts named github-pages"): fix on branch `deploy-retry` (PR open, NOT merged) - deploy.yml uploads again and redeploys by itself. Until merged,
+`gh run rerun <id>` fixes a failed one. After merge, a run showing the "Deploy again" step as run = the fix did its job.
 
 ## Cutting Station and SIOP Meeting Tracker are LIVE (2026-11-28, person's request)
 Home cards show Live; Cutting page Testing badge/wording removed. Older notes below that call them Testing / Coming Soon are history.
