@@ -6,8 +6,8 @@ Paste this to start the next chat cold.
 
 I'm continuing work on my `rohitkr99-dev/live-spool-status` repo (the DEE Piping Systems spool tracker). Read `CHANGELOG.md` first — it has the project's full history and reasoning. This file is just the handoff for exactly where I left off.
 
-## Work Queues Remarks column (2026-12-02) - branch `work-queue-remarks`, PR open, NOT merged
-Person chose layout B (wider worklist, Handoffs panel 250 px). Needs the person to publish `firestore.rules` (new block `work_queue_remarks`) before Save works; ask them to save one
+## Work Queues Remarks column (2026-12-02) - MERGED (PR 30, 7b56139), deployed; WAITING for the person to publish firestore.rules
+Until the rules are published the boxes show "Remarks are unavailable right now" (claims/handoffs unaffected). Person chose layout B (wider worklist, Handoffs panel 250 px). Needs the person to publish `firestore.rules` (new block `work_queue_remarks`) before Save works; ask them to save one
 remark and check it shows "Saved by <email>". Remarks are one per spool, overwritten by the latest save, no history (said up front; offer a history only if asked). Not tested against the real database.
 
 ## Production cards "Fabrication In Progress / Not Started" (2026-12-01) - LIVE (PR 29 merged, synced, checked on the live page)
