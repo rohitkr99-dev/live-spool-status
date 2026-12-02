@@ -1,11 +1,15 @@
 /*
  * Work queues are a read-only view of the published dashboard bundle.
- * Shared assignments and handoffs live in Firestore and never write
+ * Shared assignments, handoffs and remarks live in Firestore and never write
  * back to fabrication source data or alter business-rule calculations.
  */
 const WorkQueues = {
   rows: [],
   assignments: new Map(),
+  remarks: new Map(),
+  drafts: new Map(),
+  remarksReady: false,
+  remarksError: false,
   handoffs: [],
   user: null,
   firestoreReady: false,
@@ -27,6 +31,9 @@ const WorkQueues = {
     document.getElementById("search").addEventListener("input", () => this.render());
     document.querySelectorAll(".wq-dept-tab").forEach(button => button.addEventListener("click", event => this.toggleDepartment(button.dataset.dept, event)));
     document.getElementById("age-filter").addEventListener("change", () => this.render());
+    const queueBody = document.getElementById("queue-body");
+    queueBody.addEventListener("input", event => { if (event.target.matches("[data-remark]")) this.editRemark(event.target); });
+    queueBody.addEventListener("click", event => { const button = event.target.closest("[data-save]"); if (button) this.saveRemark(button); });
     document.getElementById("handoff-form").addEventListener("submit", event => this.submitHandoff(event));
     document.getElementById("choose-handoff-file").addEventListener("click", () => document.getElementById("handoff-file").click());
     document.getElementById("handoff-file").addEventListener("change", event => this.selectHandoffFile(event.target.files?.[0] || null));
@@ -68,6 +75,17 @@ const WorkQueues = {
         this.updateSharedStatus();
         this.render();
       }, error => this.sharedStoreError(error));
+      // Remarks fail on their own (e.g. rules not published yet) without taking claims and handoffs down.
+      db.collection("work_queue_remarks").onSnapshot(snapshot => {
+        this.remarks = new Map(snapshot.docs.map(doc => [doc.id, doc.data()]));
+        this.remarksReady = true;
+        this.remarksError = false;
+        this.render();
+      }, error => {
+        console.warn("Remarks unavailable", error);
+        this.remarksError = true;
+        this.render();
+      });
       db.collection("work_handoffs").where("status", "==", "open").onSnapshot(snapshot => {
         this.handoffs = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
         this.handoffs.sort((a, b) => this.timestampMs(b.createdAt) - this.timestampMs(a.createdAt));
@@ -156,7 +174,7 @@ const WorkQueues = {
     const search = document.getElementById("search").value.trim().toLowerCase();
     const ageFilter = document.getElementById("age-filter").value;
     const dept = this.departmentForStage(stage);
-    const haystack = [key, row["Project Code"], row["Project Name"], row["Drawing No"], row["Spool No"], stage, row["Next Stage"], row["Status Message"], row.Material].join(" ").toLowerCase();
+    const haystack = [key, row["Project Code"], row["Project Name"], row["Drawing No"], row["Spool No"], stage, row["Next Stage"], row["Status Message"], row.Material, this.remarks.get(this.docId(key))?.remarks].join(" ").toLowerCase();
     if (this.activeDepartments.size && !this.activeDepartments.has(dept)) return false;
     if (this.activeView === "mine" && (!assignment || assignment.ownerUid !== this.user?.uid)) return false;
     if (this.activeView === "handoffs" && !this.handoffs.some(handoff => handoff.spoolKey === key && handoff.status === "open")) return false;
@@ -179,6 +197,8 @@ const WorkQueues = {
     list.sort((a, b) => (this.stageAge(b) ?? -1) - (this.stageAge(a) ?? -1));
     document.getElementById("queue-count").textContent = `${list.length.toLocaleString()} spools`;
     const body = document.getElementById("queue-body");
+    // A redraw (new claim, new remark from a teammate) must not drop what someone is typing.
+    const typing = document.activeElement?.matches?.("[data-remark]") ? { id: document.activeElement.dataset.remark, start: document.activeElement.selectionStart, end: document.activeElement.selectionEnd } : null;
     body.innerHTML = list.slice(0, 500).map(row => {
       const key = this.spoolKey(row);
       const id = this.docId(key);
@@ -194,16 +214,72 @@ const WorkQueues = {
         <td data-label="Next stage">${this.escape(row["Next Stage"])}</td>
         <td data-label="Stage age" class="wq-age ${this.ageClass(age)}">${age === null ? "—" : `${age} d`}</td>
         <td data-label="Status message" data-col="status" class="wq-status">${this.escape(row["Status Message"])}</td>
+        ${this.remarkCell(key, id)}
         <td data-label="Claim" data-col="claim"><button class="wq-button ${!claimed ? "wq-button--primary" : ""}" data-claim="${this.escape(id)}" data-key="${this.escape(key)}" data-action="${claimAction}" ${(!this.firestoreReady || (claimed && !isMine)) ? "disabled" : ""}>${this.escape(claimText)}</button></td>
         <td data-label="Handoff" data-col="handoff"><button class="wq-button" data-handoff="${this.escape(id)}" ${!this.firestoreReady ? "disabled" : ""}>Send</button></td>
       </tr>`;
     }).join("");
+    if (typing) {
+      const field = body.querySelector(`[data-remark="${CSS.escape(typing.id)}"]`);
+      if (field) { field.focus({ preventScroll: true }); field.setSelectionRange(typing.start, typing.end); }
+    }
     document.getElementById("queue-empty").hidden = list.length > 0;
     if (list.length > 500) document.getElementById("queue-foot").textContent = `Showing the first 500 matching spools, ordered by existing stage age. ${list.length.toLocaleString()} match; narrow by department, stage age, or search. No queue action changes spool status or fabrication data.`;
     else document.getElementById("queue-foot").textContent = "Values are read from the published dashboard bundle. No queue action changes spool status or fabrication data.";
     body.querySelectorAll("[data-claim]").forEach(button => button.addEventListener("click", () => this.claim(button.dataset.key, button.dataset.action)));
     body.querySelectorAll("[data-handoff]").forEach(button => button.addEventListener("click", () => this.openHandoff(button.dataset.key)));
     this.renderHandoffs();
+  },
+
+  remarksUsable() {
+    return Boolean(this.user) && this.remarksReady && !this.remarksError;
+  },
+
+  remarkCell(key, id) {
+    const saved = this.remarks.get(id);
+    const savedText = saved?.remarks || "";
+    const text = this.drafts.has(id) ? this.drafts.get(id) : savedText;
+    const usable = this.remarksUsable();
+    const dirty = Boolean(text.trim()) && text.trim() !== savedText.trim();
+    const savedAt = saved ? this.timestampMs(saved.savedAt) : 0;
+    const note = saved ? `Saved by ${this.escape(saved.savedByEmail || "team member")} · ${savedAt ? this.escape(this.formatDate(savedAt)) : "just now"}`
+      : this.remarksError ? "Remarks are unavailable right now" : "Not saved yet";
+    return `<td data-label="Remarks" data-col="remarks"><div class="wq-remark">
+          <textarea data-remark="${this.escape(id)}" maxlength="500" placeholder="Add a remark…" aria-label="Remark" ${usable ? "" : "disabled"}>\n${this.escape(text === "" ? "" : text)}</textarea>
+          <button class="wq-button wq-button--primary" data-save="${this.escape(id)}" data-key="${this.escape(key)}" ${usable && dirty ? "" : "disabled"}>Save</button>
+          <small>${note}</small></div></td>`;
+  },
+
+  editRemark(field) {
+    const id = field.dataset.remark;
+    const savedText = this.remarks.get(id)?.remarks || "";
+    if (field.value === savedText) this.drafts.delete(id);
+    else this.drafts.set(id, field.value);
+    // Save needs real characters, and a change from what is already saved.
+    field.closest(".wq-remark").querySelector("[data-save]").disabled = !(field.value.trim() && field.value.trim() !== savedText.trim());
+  },
+
+  async saveRemark(button) {
+    const id = button.dataset.save;
+    const field = button.closest(".wq-remark").querySelector("[data-remark]");
+    const text = field.value.trim();
+    if (!text || !this.remarksUsable()) return;
+    button.disabled = true;
+    try {
+      await firebase.firestore().collection("work_queue_remarks").doc(id).set({
+        spoolKey: button.dataset.key,
+        remarks: text,
+        savedByUid: this.user.uid,
+        savedByEmail: this.user.email || "",
+        savedAt: firebase.firestore.FieldValue.serverTimestamp(),
+      });
+      this.drafts.delete(id);
+      this.toast("Remark saved.");
+      this.render();
+    } catch (error) {
+      button.disabled = false;
+      this.toast(error.code === "permission-denied" ? "The remark could not be saved. The shared-store rules may not be published yet." : (error.message || "The remark could not be saved."));
+    }
   },
 
   async claim(key, action) {

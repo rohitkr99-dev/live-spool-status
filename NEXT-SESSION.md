@@ -6,6 +6,10 @@ Paste this to start the next chat cold.
 
 I'm continuing work on my `rohitkr99-dev/live-spool-status` repo (the DEE Piping Systems spool tracker). Read `CHANGELOG.md` first — it has the project's full history and reasoning. This file is just the handoff for exactly where I left off.
 
+## Work Queues Remarks column (2026-12-02) - branch `work-queue-remarks`, PR open, NOT merged
+Person chose layout B (wider worklist, Handoffs panel 250 px). Needs the person to publish `firestore.rules` (new block `work_queue_remarks`) before Save works; ask them to save one
+remark and check it shows "Saved by <email>". Remarks are one per spool, overwritten by the latest save, no history (said up front; offer a history only if asked). Not tested against the real database.
+
 ## Production cards "Fabrication In Progress / Not Started" (2026-12-01) - LIVE (PR 29 merged, synced, checked on the live page)
 Live: 239 in progress, 853 not started (233 planned later). In progress = welding not finished and some fit-up or welding recorded. Nothing left to do. Thai wording
 (กำลังผลิต / ยังไม่เริ่มผลิต) was Claude's suggestion, not yet confirmed by the shop floor. Offered earlier, not asked for: Excel list of the 607 not-started spools planned up to Week 36.
