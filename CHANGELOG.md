@@ -2649,3 +2649,10 @@ step's lookup about 0.3 s later finds 0, and today's first upload was still not 
 The two cards are renamed to "Fabrication In Progress" and "Fabrication Not Started" (person's wording) and split on recorded work: Line History for spools listed there, else a
 Fit-Up DB / Welding DB entry. Not Started shows how many are planned for later weeks. Welding Finish dates, ageing and charts are unchanged; the JSON keys keep their old names.
 Expected on the 2026-12-01 data: 239 in progress, 853 not started (233 later).
+
+### 2026-12-02 - Work Queues: Remarks column
+
+New "Remarks" column in the Active spool worklist (after Status message): a text box and a Save button per spool. Any signed-in user can save; the saver's email and the time are
+recorded and shown under the text. One remark per spool - a new save replaces the old one (no history). Empty or blank text cannot be saved (button and rule). Stored in the new
+Firestore collection `work_queue_remarks`, so `firestore.rules` must be published for Save to work; until then the boxes are disabled and claims/handoffs are unaffected. The page
+search also finds words inside remarks. The worklist panel is wider and the Handoffs panel narrower (250 px) so the table needs no sideways scroll.

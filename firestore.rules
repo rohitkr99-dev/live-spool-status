@@ -15,6 +15,22 @@ service cloud.firestore {
       allow delete: if signedIn() && resource.data.ownerUid == request.auth.uid;
     }
 
+    // Work Queues remarks (2026-12-02). One remark per spool; any signed-in user may add or replace it.
+    // The saver's own uid, email and the server time are recorded. An empty remark is refused. No delete.
+    match /work_queue_remarks/{spoolId} {
+      allow read: if signedIn();
+      allow create, update: if signedIn()
+        && request.resource.data.keys().hasOnly(['spoolKey', 'remarks', 'savedByUid', 'savedByEmail', 'savedAt'])
+        && request.resource.data.spoolKey is string
+        && request.resource.data.remarks is string
+        && request.resource.data.remarks.trim().size() > 0
+        && request.resource.data.remarks.size() <= 500
+        && request.resource.data.savedByUid == request.auth.uid
+        && request.resource.data.savedByEmail == request.auth.token.email
+        && request.resource.data.savedAt == request.time;
+      allow delete: if false;
+    }
+
     // SIOP Meeting Tracker (2026-11-12). One running record per project (mom_projects)
     // and one note per meeting (mom_notes). Any signed-in user can read and add notes;
     // only the named editors can correct one (never delete), so the history stays whole.
