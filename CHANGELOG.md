@@ -2656,3 +2656,9 @@ New "Remarks" column in the Active spool worklist (after Status message): a text
 recorded and shown under the text. One remark per spool - a new save replaces the old one (no history). Empty or blank text cannot be saved (button and rule). Stored in the new
 Firestore collection `work_queue_remarks`, so `firestore.rules` must be published for Save to work; until then the boxes are disabled and claims/handoffs are unaffected. The page
 search also finds words inside remarks. The worklist panel is wider and the Handoffs panel narrower (250 px) so the table needs no sideways scroll.
+
+### 2026-12-04 - Work Queues: Planned week column
+
+New "Planned week" column in the Active spool worklist (after Next stage). It shows the spool's Week Planned from column BT of the Weekly Production Planning
+Master Planning Sheet - the "Week" field already in the published bundle, no pipeline change. Shows "-" when the spool has no planned week (live: 4,103 of 7,580
+active spools, mostly 3,779 Production Order Not Released). Remark box narrowed 240 -> 216 px so the table still needs no sideways scroll.

@@ -212,6 +212,7 @@ const WorkQueues = {
         <td data-label="Spool / drawing" data-col="spool"><div class="wq-spool"><strong>${this.escape(row["Spool No"])}</strong><span>${this.escape(row["Project Code"])} · ${this.escape(row["Drawing No"])}</span></div></td>
         <td data-label="Current stage"><span class="wq-stage">${this.escape(row["Current Stage"])}</span></td>
         <td data-label="Next stage">${this.escape(row["Next Stage"])}</td>
+        <td data-label="Planned week" class="wq-week">${row.Week ? this.escape(row.Week) : "—"}</td>
         <td data-label="Stage age" class="wq-age ${this.ageClass(age)}">${age === null ? "—" : `${age} d`}</td>
         <td data-label="Status message" data-col="status" class="wq-status">${this.escape(row["Status Message"])}</td>
         ${this.remarkCell(key, id)}

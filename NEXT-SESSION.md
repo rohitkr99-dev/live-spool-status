@@ -6,6 +6,10 @@ Paste this to start the next chat cold.
 
 I'm continuing work on my `rohitkr99-dev/live-spool-status` repo (the DEE Piping Systems spool tracker). Read `CHANGELOG.md` first — it has the project's full history and reasoning. This file is just the handoff for exactly where I left off.
 
+## Work Queues Planned week column (2026-12-04) - branch `work-queue-planned-week`, PR open, NOT merged
+Shows column BT "Week Planned" (field "Week" in a778fe28a3.json, already published - front-end only). Blank shows "-" (4,103 of 7,580 active, mostly not released).
+Remark box narrowed to 216 px to avoid sideways scroll at 1600 px. Not yet in the page search (offer only if asked). After merge: check the live page shows the column.
+
 ## Work Queues Remarks column (2026-12-02) - LIVE (PR 30 merged; rules published 2026-12-02 1:40 PM; the person saved a remark and confirmed it works)
 One remark per spool, overwritten by the latest save, no history (said up front; offer a history only if asked). Empty text cannot be saved; the saver's email and time are shown under the box.
 Layout B: wider worklist, Handoffs panel 250 px. Nothing left to do.
