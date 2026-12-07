@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-06T22:40:13.951290",
+  "generated_at": "2026-12-07T06:05:08.255819",
   "master_spools": [
     {
       "Composite Key": "TJ/25-26/172|1-V17556-PIND-0005|1-LHP-X169-01",
@@ -765453,7 +765453,7 @@
     }
   ],
   "dashboard_summary": {
-    "generated_at": "2026-12-06T22:40:03.919506",
+    "generated_at": "2026-12-07T06:05:00.816490",
     "kpis": {
       "total_spools": 18225,
       "planned": 14122,
@@ -765481,7 +765481,7 @@
       "planning_variance_days": 1.2
     },
     "current_stage_distribution": {
-      "Fit-Up": 206,
+      "Fit-Up": 438,
       "Partial Fit-Up/Welding": 125,
       "Welding": 83,
       "PDQC": 352,
@@ -765491,8 +765491,8 @@
       "Dispatch": 3884,
       "Completed": 6759,
       "Production Order Not Released": 3779,
-      "Spools Planned in Next Week": 784,
-      "Loose (awaiting PDQC)": 353
+      "Spools Planned in Next Week": 545,
+      "Loose (awaiting PDQC)": 360
     },
     "rework_quantum": {
       "rework": 30,
@@ -765583,7 +765583,7 @@
       },
       "TE/25-26/198": {
         "current_stage_distribution": {
-          "Fit-Up": 0,
+          "Fit-Up": 3,
           "Partial Fit-Up/Welding": 34,
           "Welding": 0,
           "PDQC": 9,
@@ -765592,7 +765592,7 @@
           "Packing": 0,
           "Dispatch": 0,
           "Production Order Not Released": 4,
-          "Spools Planned in Next Week": 3,
+          "Spools Planned in Next Week": 0,
           "Loose (awaiting PDQC)": 0
         },
         "rework_quantum": {
@@ -765911,7 +765911,7 @@
       },
       "TJ/25-26/190": {
         "current_stage_distribution": {
-          "Fit-Up": 20,
+          "Fit-Up": 28,
           "Partial Fit-Up/Welding": 5,
           "Welding": 3,
           "PDQC": 33,
@@ -765920,7 +765920,7 @@
           "Packing": 0,
           "Dispatch": 0,
           "Production Order Not Released": 757,
-          "Spools Planned in Next Week": 135,
+          "Spools Planned in Next Week": 127,
           "Loose (awaiting PDQC)": 70
         },
         "rework_quantum": {
@@ -765956,7 +765956,7 @@
       },
       "TJ/25-26/206": {
         "current_stage_distribution": {
-          "Fit-Up": 31,
+          "Fit-Up": 45,
           "Partial Fit-Up/Welding": 18,
           "Welding": 22,
           "PDQC": 51,
@@ -765965,7 +765965,7 @@
           "Packing": 103,
           "Dispatch": 656,
           "Production Order Not Released": 6,
-          "Spools Planned in Next Week": 14,
+          "Spools Planned in Next Week": 0,
           "Loose (awaiting PDQC)": 0
         },
         "rework_quantum": {
@@ -766001,7 +766001,7 @@
       },
       "TJ/25-26/207": {
         "current_stage_distribution": {
-          "Fit-Up": 64,
+          "Fit-Up": 222,
           "Partial Fit-Up/Welding": 27,
           "Welding": 27,
           "PDQC": 122,
@@ -766011,7 +766011,7 @@
           "Dispatch": 35,
           "Completed": 192,
           "Production Order Not Released": 76,
-          "Spools Planned in Next Week": 259,
+          "Spools Planned in Next Week": 101,
           "Loose (awaiting PDQC)": 0
         },
         "rework_quantum": {
@@ -766092,7 +766092,7 @@
       },
       "TJ/26-27/212": {
         "current_stage_distribution": {
-          "Fit-Up": 76,
+          "Fit-Up": 125,
           "Partial Fit-Up/Welding": 9,
           "Welding": 18,
           "PDQC": 90,
@@ -766101,8 +766101,8 @@
           "Packing": 0,
           "Dispatch": 0,
           "Production Order Not Released": 1801,
-          "Spools Planned in Next Week": 368,
-          "Loose (awaiting PDQC)": 1
+          "Spools Planned in Next Week": 312,
+          "Loose (awaiting PDQC)": 8
         },
         "rework_quantum": {
           "rework": 1,
@@ -768552,7 +768552,7 @@
     }
   ],
   "s_curve_summary": {
-    "as_of": "2026-12-06",
+    "as_of": "2026-12-07",
     "overall": {
       "total_scope": 18225,
       "points": [
@@ -769085,7 +769085,7 @@
           "planned_count": 246,
           "actual_count": 0,
           "cumulative_planned_pct": 59.3,
-          "cumulative_actual_pct": null
+          "cumulative_actual_pct": 58.4
         },
         {
           "fiscal_week_label": "Week 38",
@@ -769106,9 +769106,9 @@
           "cumulative_actual_pct": null
         }
       ],
-      "cumulative_planned_pct_to_date": 58.0,
+      "cumulative_planned_pct_to_date": 59.3,
       "cumulative_actual_pct_to_date": 58.4,
-      "schedule_variance_pct": 0.4
+      "schedule_variance_pct": -0.9
     },
     "projects": {
       "TE/25-26/196": {
@@ -769291,12 +769291,12 @@
             "planned_count": 3,
             "actual_count": 0,
             "cumulative_planned_pct": 94.4,
-            "cumulative_actual_pct": null
+            "cumulative_actual_pct": 0.0
           }
         ],
-        "cumulative_planned_pct_to_date": 90.3,
+        "cumulative_planned_pct_to_date": 94.4,
         "cumulative_actual_pct_to_date": 0.0,
-        "schedule_variance_pct": -90.3
+        "schedule_variance_pct": -94.4
       },
       "TJ/22-23/097": {
         "total_scope": 39,
@@ -770759,7 +770759,7 @@
             "planned_count": 8,
             "actual_count": 0,
             "cumulative_planned_pct": 6.5,
-            "cumulative_actual_pct": null
+            "cumulative_actual_pct": 0.0
           },
           {
             "fiscal_week_label": "Week 38",
@@ -770771,9 +770771,9 @@
             "cumulative_actual_pct": null
           }
         ],
-        "cumulative_planned_pct_to_date": 5.7,
+        "cumulative_planned_pct_to_date": 6.5,
         "cumulative_actual_pct_to_date": 0.0,
-        "schedule_variance_pct": -5.7
+        "schedule_variance_pct": -6.5
       },
       "TJ/25-26/206": {
         "total_scope": 1308,
@@ -770947,12 +770947,12 @@
             "planned_count": 14,
             "actual_count": 0,
             "cumulative_planned_pct": 99.5,
-            "cumulative_actual_pct": null
+            "cumulative_actual_pct": 50.2
           }
         ],
-        "cumulative_planned_pct_to_date": 98.5,
+        "cumulative_planned_pct_to_date": 99.5,
         "cumulative_actual_pct_to_date": 50.2,
-        "schedule_variance_pct": -48.3
+        "schedule_variance_pct": -49.3
       },
       "TJ/25-26/207": {
         "total_scope": 1045,
@@ -771072,7 +771072,7 @@
             "planned_count": 158,
             "actual_count": 0,
             "cumulative_planned_pct": 83.1,
-            "cumulative_actual_pct": null
+            "cumulative_actual_pct": 21.7
           },
           {
             "fiscal_week_label": "Week 38",
@@ -771084,9 +771084,9 @@
             "cumulative_actual_pct": null
           }
         ],
-        "cumulative_planned_pct_to_date": 67.9,
+        "cumulative_planned_pct_to_date": 83.1,
         "cumulative_actual_pct_to_date": 21.7,
-        "schedule_variance_pct": -46.2
+        "schedule_variance_pct": -61.4
       },
       "TJ/25-26/209": {
         "total_scope": 1307,
@@ -771223,7 +771223,7 @@
             "planned_count": 63,
             "actual_count": 0,
             "cumulative_planned_pct": 15.3,
-            "cumulative_actual_pct": null
+            "cumulative_actual_pct": 0.0
           },
           {
             "fiscal_week_label": "Week 38",
@@ -771244,9 +771244,9 @@
             "cumulative_actual_pct": null
           }
         ],
-        "cumulative_planned_pct_to_date": 12.8,
+        "cumulative_planned_pct_to_date": 15.3,
         "cumulative_actual_pct_to_date": 0.0,
-        "schedule_variance_pct": -12.8
+        "schedule_variance_pct": -15.3
       }
     }
   },
