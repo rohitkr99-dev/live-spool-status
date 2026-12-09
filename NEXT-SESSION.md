@@ -6,9 +6,9 @@ Paste this to start the next chat cold.
 
 I'm continuing work on my `rohitkr99-dev/live-spool-status` repo (the DEE Piping Systems spool tracker). Read `CHANGELOG.md` first — it has the project's full history and reasoning. This file is just the handoff for exactly where I left off.
 
-## Cutting Dashboard not loading (2026-12-09) - branch `cutting-retry-reads`, PR open, NOT merged
-Cause: Apps Script runs "Failed" at 0 s (Google side), browser waits 120 s. PR retries reading requests after 45 s; saves unchanged. Retry logic tested with a fake
-fetch, not yet against a real rejected request - after merge, ask the person if the dashboard still fails. Workaround until then: press Refresh again.
+## Cutting Dashboard not loading (2026-12-09) - LIVE (PR 32 merged, 5882fa3; Deploy green; dashboard loaded on the live page)
+Cause: Apps Script runs "Failed" at 0 s (Google side), browser waits 120 s. Reading requests now retry after 45 s; saves unchanged. The retry has not yet met a
+real rejected request - ask the person if the dashboard still fails. An open tab or cached page keeps the old code until Ctrl+F5.
 Also 2026-12-08: new project TJ/25-26/191 - empty BOM/data/TJ_25-26_191.json created, Build BOM green (17 projects); it is not in the DPR yet.
 
 ## Work Queues Planned week column (2026-12-04) - LIVE (PR 31 merged, 7541f89; Deploy green; live page checked)
