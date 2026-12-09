@@ -2662,3 +2662,10 @@ search also finds words inside remarks. The worklist panel is wider and the Hand
 New "Planned week" column in the Active spool worklist (after Next stage). It shows the spool's Week Planned from column BT of the Weekly Production Planning
 Master Planning Sheet - the "Week" field already in the published bundle, no pipeline change. Shows "-" when the spool has no planned week (live: 4,103 of 7,580
 active spools, mostly 3,779 Production Order Not Released). Remark box narrowed 240 -> 216 px so the table still needs no sideways scroll.
+
+### 2026-12-09 - Cutting Station: Dashboard failed to load ("Could not reach Google")
+
+Reported: the Cutting Dashboard was not loading. Apps Script's execution log showed doPost runs marked "Failed" after 0 s (31 in 7 days: 11 on 4 Dec, 20 on 9 Dec),
+i.e. Google rejected them before the script started. The browser then waited 120 s with no answer, and one lost request fails the whole dashboard. Fix (page only,
+`js/cutting-plan.js`): reading actions (get/list/find/open/check) are abandoned after 45 s and asked again, up to 3 tries, the last one untimed; slowest normal
+request seen was 29 s. Saving actions are still sent exactly once. The Drive script is unchanged. Why Google rejects them is not known.
