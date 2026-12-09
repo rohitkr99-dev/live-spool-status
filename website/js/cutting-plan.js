@@ -486,12 +486,20 @@
     if (ok) toastTimer = setTimeout(function () { t.hidden = true; }, 10000);
   }
   // Every request to the Drive script carries the signed-in user's site login proof; the script checks it with Google.
+  // Google sometimes marks a request "Failed" before the script starts and then never answers (2026-12-09: the browser gave up after 120 s and the whole
+  // Dashboard failed). Reading is safe to ask again: give up after 45 s and retry; the last try waits as long as the browser does. Saving is sent once.
+  function send(payload, tries) {
+    var stop = tries > 1 ? new AbortController() : null, timer = stop && setTimeout(function () { stop.abort(); }, 45000);
+    return fetch(DRIVE_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: payload, signal: stop ? stop.signal : undefined })
+      .then(function (r) { return r.json(); })
+      .then(function (r) { clearTimeout(timer); return r; }, function (e) { clearTimeout(timer); if (tries > 1) return send(payload, tries - 1); throw e; });
+  }
   function api(action, body) {
     var u = window.firebase && firebase.auth().currentUser;
     if (!u) return Promise.reject(new Error('You are signed out. Sign in again.'));
     return u.getIdToken().then(function (tok) {
-      return fetch(DRIVE_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(Object.assign({ action: action, idToken: tok }, body || {})) });
-    }).then(function (r) { return r.json(); }).then(function (r) {
+      return send(JSON.stringify(Object.assign({ action: action, idToken: tok }, body || {})), /^(get|list|find|open|check)/.test(action) ? 3 : 1);
+    }).then(function (r) {
       if (!r.ok) throw new Error(r.error || 'Request failed');
       return r;
     }, function () { throw new Error('Could not reach Google. Check your internet and try again.'); });

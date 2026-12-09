@@ -6,6 +6,11 @@ Paste this to start the next chat cold.
 
 I'm continuing work on my `rohitkr99-dev/live-spool-status` repo (the DEE Piping Systems spool tracker). Read `CHANGELOG.md` first — it has the project's full history and reasoning. This file is just the handoff for exactly where I left off.
 
+## Cutting Dashboard not loading (2026-12-09) - branch `cutting-retry-reads`, PR open, NOT merged
+Cause: Apps Script runs "Failed" at 0 s (Google side), browser waits 120 s. PR retries reading requests after 45 s; saves unchanged. Retry logic tested with a fake
+fetch, not yet against a real rejected request - after merge, ask the person if the dashboard still fails. Workaround until then: press Refresh again.
+Also 2026-12-08: new project TJ/25-26/191 - empty BOM/data/TJ_25-26_191.json created, Build BOM green (17 projects); it is not in the DPR yet.
+
 ## Work Queues Planned week column (2026-12-04) - LIVE (PR 31 merged, 7541f89; Deploy green; live page checked)
 Shows column BT "Week Planned" (field "Week" in a778fe28a3.json, already published - front-end only). Blank shows "-" (4,103 of 7,580 active, mostly not released).
 Remark box narrowed to 216 px to avoid sideways scroll at 1600 px. Not yet in the page search (offer only if asked). Nothing left to do.
