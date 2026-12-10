@@ -2669,3 +2669,10 @@ Reported: the Cutting Dashboard was not loading. Apps Script's execution log sho
 i.e. Google rejected them before the script started. The browser then waited 120 s with no answer, and one lost request fails the whole dashboard. Fix (page only,
 `js/cutting-plan.js`): reading actions (get/list/find/open/check) are abandoned after 45 s and asked again, up to 3 tries, the last one untimed; slowest normal
 request seen was 29 s. Saving actions are still sent exactly once. The Drive script is unchanged. Why Google rejects them is not known.
+
+### 2026-12-10 - Work Queues: Export to Excel
+
+New "Export to Excel" button next to the age band filter. It exports every spool matching the current view, search and age band (not only the 500 the table draws),
+one sheet per department. With department(s) selected: only those. With none selected: Production, Quality, Painting and Packing & Dispatch - Projects is left out
+(the person's rule). A department with no matching spool still gets its sheet, headings only. Columns: Project Code, Drawing No, Spool No, stages, Planned week,
+Stage age, Status message, Remarks (with who and when), Claimed by. Uses the SheetJS file already in `vendor/`; front-end only.
