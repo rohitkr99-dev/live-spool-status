@@ -31,6 +31,7 @@ const WorkQueues = {
     document.getElementById("search").addEventListener("input", () => this.render());
     document.querySelectorAll(".wq-dept-tab").forEach(button => button.addEventListener("click", event => this.toggleDepartment(button.dataset.dept, event)));
     document.getElementById("age-filter").addEventListener("change", () => this.render());
+    document.getElementById("export-excel").addEventListener("click", () => this.exportExcel());
     const queueBody = document.getElementById("queue-body");
     queueBody.addEventListener("input", event => { if (event.target.matches("[data-remark]")) this.editRemark(event.target); });
     queueBody.addEventListener("click", event => { const button = event.target.closest("[data-save]"); if (button) this.saveRemark(button); });
@@ -183,6 +184,37 @@ const WorkQueues = {
     return !search || haystack.includes(search);
   },
 
+  filteredRows() {
+    return this.rows.filter(row => this.matches(row)).sort((a, b) => (this.stageAge(b) ?? -1) - (this.stageAge(a) ?? -1));
+  },
+
+  // Excel of every spool matching the current view, search and age band (not only the 500 the table draws), in the table's order,
+  // one sheet per department: the selected department(s), or with none selected every department except Projects.
+  exportExcel() {
+    const order = ["Projects", "Production", "Quality", "Painting", "Packing & Dispatch"];
+    const departments = order.filter(dept => this.activeDepartments.size ? this.activeDepartments.has(dept) : dept !== "Projects");
+    const list = this.filteredRows();
+    const head = ["Project Code", "Drawing No", "Spool No", "Current stage", "Next stage", "Planned week", "Stage age (days)", "Status message", "Remarks", "Remark saved by", "Remark saved on", "Claimed by"];
+    const book = XLSX.utils.book_new();
+    let total = 0;
+    departments.forEach(dept => {
+      const rows = list.filter(row => this.departmentForStage(String(row["Current Stage"] || "")) === dept).map(row => {
+        const id = this.docId(this.spoolKey(row));
+        const remark = this.remarks.get(id);
+        const savedAt = remark ? this.timestampMs(remark.savedAt) : 0;
+        return [row["Project Code"], row["Drawing No"], row["Spool No"], row["Current Stage"], row["Next Stage"], row.Week || "", this.stageAge(row), row["Status Message"],
+          remark?.remarks || "", remark?.savedByEmail || "", savedAt ? this.formatDate(savedAt) : "", this.assignments.get(id)?.ownerEmail || ""];
+      });
+      total += rows.length;
+      const sheet = XLSX.utils.aoa_to_sheet([head, ...rows]);
+      sheet["!cols"] = [14, 22, 24, 22, 18, 13, 15, 32, 40, 28, 20, 28].map(wch => ({ wch }));
+      sheet["!autofilter"] = { ref: sheet["!ref"] };
+      XLSX.utils.book_append_sheet(book, sheet, dept);
+    });
+    if (!total) { this.toast("No spools match these filters."); return; }
+    XLSX.writeFile(book, `work-queue-${new Date().toLocaleDateString("en-GB").replaceAll("/", "-")}.xlsx`);
+  },
+
   render() {
     const thresholds = SPOOL_STATUS_CONFIG.ageThresholds;
     const critical = this.rows.filter(row => (this.stageAge(row) ?? -1) >= thresholds.criticalDays).length;
@@ -193,8 +225,7 @@ const WorkQueues = {
     document.getElementById("kpi-handoffs").textContent = this.handoffs.filter(item => item.status === "open").length.toLocaleString();
     document.getElementById("handoff-count").textContent = `${this.handoffs.filter(item => item.status === "open").length} open`;
 
-    const list = this.rows.filter(row => this.matches(row));
-    list.sort((a, b) => (this.stageAge(b) ?? -1) - (this.stageAge(a) ?? -1));
+    const list = this.filteredRows();
     document.getElementById("queue-count").textContent = `${list.length.toLocaleString()} spools`;
     const body = document.getElementById("queue-body");
     // A redraw (new claim, new remark from a teammate) must not drop what someone is typing.

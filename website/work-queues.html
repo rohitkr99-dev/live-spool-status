@@ -50,7 +50,7 @@
     </section>
     <section class="wq-controls" aria-label="Queue filters">
       <div class="wq-views" role="group" aria-label="Choose work list"><button type="button" data-view="team" aria-pressed="true">Team queue</button><button type="button" data-view="mine" aria-pressed="false">My claims</button><button type="button" data-view="handoffs" aria-pressed="false">Handoffs</button></div>
-      <div class="wq-filters"><label class="sr-only" for="search">Search spool records</label><input id="search" type="search" placeholder="Search spool, drawing, project…"><label class="sr-only" for="age-filter">Age band</label><select id="age-filter"><option value="all">All age bands</option><option value="warn">14+ days</option><option value="critical">30+ days</option></select></div>
+      <div class="wq-filters"><label class="sr-only" for="search">Search spool records</label><input id="search" type="search" placeholder="Search spool, drawing, project…"><label class="sr-only" for="age-filter">Age band</label><select id="age-filter"><option value="all">All age bands</option><option value="warn">14+ days</option><option value="critical">30+ days</option></select><button class="wq-secondary" type="button" id="export-excel">Export to Excel</button></div>
     </section>
     <p class="wq-rule-note">Age bands use the existing dashboard thresholds (14 and 30 days). They indicate ageing only; they are not delivery due dates or new fabrication rules. Queue ownership follows the shop flow: PDQC is under Production; Ready for Painting is under QC / Quality.</p>
     <section class="wq-columns">
@@ -65,7 +65,8 @@
 <script src="js/user-menu.js?v=20260920b"></script>
 <script src="js/config.js?v=20260921b"></script>
 <script src="js/data.js?v=20260921"></script>
-<script src="js/work-queues.js?v=20261204"></script>
+<script src="vendor/xlsx.core.min.js"></script>
+<script src="js/work-queues.js?v=20261210"></script>
 </body>
 </html>
 
