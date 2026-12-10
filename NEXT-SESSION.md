@@ -6,9 +6,9 @@ Paste this to start the next chat cold.
 
 I'm continuing work on my `rohitkr99-dev/live-spool-status` repo (the DEE Piping Systems spool tracker). Read `CHANGELOG.md` first — it has the project's full history and reasoning. This file is just the handoff for exactly where I left off.
 
-## Work Queues Export to Excel (2026-12-10) - branch `work-queue-export`, PR open, NOT merged
+## Work Queues Export to Excel (2026-12-10) - LIVE (PR 33 merged, 3ec0250; Deploy green)
 One sheet per department: selected one(s), or all except Projects when none is selected (person's rule); view, search and age band apply. Tested on live data with
-the code drawn into the page (file read back in memory, counts matched the screen); no file was actually downloaded. After merge: ask the person to open one.
+the code drawn into the page (file read back in memory, counts matched the screen); no file was actually downloaded. Ask the person whether a downloaded file opens well.
 
 ## Cutting Dashboard not loading (2026-12-09) - LIVE (PR 32 merged, 5882fa3; Deploy green; dashboard loaded on the live page)
 Cause: Apps Script runs "Failed" at 0 s (Google side), browser waits 120 s. Reading requests now retry after 45 s; saves unchanged. The retry has not yet met a
