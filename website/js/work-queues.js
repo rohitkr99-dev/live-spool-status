@@ -5,6 +5,7 @@
  */
 const WorkQueues = {
   rows: [],
+  generatedAt: null,
   assignments: new Map(),
   remarks: new Map(),
   drafts: new Map(),
@@ -53,6 +54,7 @@ const WorkQueues = {
     try {
       const result = await SpoolData.fetchPublished();
       const store = result.store;
+      this.generatedAt = result.generatedAt;
       this.rows = store.masterSpools.filter(row => row.Completed !== true && String(row["Current Stage"] || "") !== "Completed");
       document.getElementById("data-updated").textContent = `Published ${this.formatDate(result.generatedAt)} · ${this.rows.length.toLocaleString()} active spools`;
       status.dataset.state = "ok";
@@ -188,31 +190,89 @@ const WorkQueues = {
     return this.rows.filter(row => this.matches(row)).sort((a, b) => (this.stageAge(b) ?? -1) - (this.stageAge(a) ?? -1));
   },
 
-  // Excel of every spool matching the current view, search and age band (not only the 500 the table draws), in the table's order,
-  // one sheet per department: the selected department(s), or with none selected every department except Projects.
-  exportExcel() {
+  // The Excel report: a Summary sheet, then one sheet per department - the selected one(s), or with none selected every department
+  // except Projects. It lists every spool matching the view, search and age band (not only the 500 the table draws), oldest first.
+  // Returns null when nothing matches. The layout is written by mom-xlsx.js.
+  reportSheets() {
+    const labels = { Quality: "QC / Quality" };
     const order = ["Projects", "Production", "Quality", "Painting", "Packing & Dispatch"];
-    const departments = order.filter(dept => this.activeDepartments.size ? this.activeDepartments.has(dept) : dept !== "Projects");
     const list = this.filteredRows();
-    const head = ["Project Code", "Drawing No", "Spool No", "Current stage", "Next stage", "Planned week", "Stage age (days)", "Status message", "Remarks", "Remark saved by", "Remark saved on", "Claimed by"];
-    const book = XLSX.utils.book_new();
-    let total = 0;
-    departments.forEach(dept => {
-      const rows = list.filter(row => this.departmentForStage(String(row["Current Stage"] || "")) === dept).map(row => {
-        const id = this.docId(this.spoolKey(row));
-        const remark = this.remarks.get(id);
-        const savedAt = remark ? this.timestampMs(remark.savedAt) : 0;
-        return [row["Project Code"], row["Drawing No"], row["Spool No"], row["Current Stage"], row["Next Stage"], row.Week || "", this.stageAge(row), row["Status Message"],
-          remark?.remarks || "", remark?.savedByEmail || "", savedAt ? this.formatDate(savedAt) : "", this.assignments.get(id)?.ownerEmail || ""];
-      });
-      total += rows.length;
-      const sheet = XLSX.utils.aoa_to_sheet([head, ...rows]);
-      sheet["!cols"] = [14, 22, 24, 22, 18, 13, 15, 32, 40, 28, 20, 28].map(wch => ({ wch }));
-      sheet["!autofilter"] = { ref: sheet["!ref"] };
-      XLSX.utils.book_append_sheet(book, sheet, dept);
-    });
-    if (!total) { this.toast("No spools match these filters."); return; }
-    XLSX.writeFile(book, `work-queue-${new Date().toLocaleDateString("en-GB").replaceAll("/", "-")}.xlsx`);
+    const departments = order.filter(dept => this.activeDepartments.size ? this.activeDepartments.has(dept) : dept !== "Projects")
+      .map(dept => ({ name: labels[dept] || dept, rows: list.filter(row => this.departmentForStage(String(row["Current Stage"] || "")) === dept) }));
+    const all = departments.flatMap(dept => dept.rows);
+    if (!all.length) return null;
+
+    const { warnDays, criticalDays } = SPOOL_STATUS_CONFIG.ageThresholds;
+    const band = document.getElementById("age-filter").value;
+    const search = document.getElementById("search").value.trim();
+    const note = [
+      `Spool data published ${this.formatDate(this.generatedAt)}`,
+      band === "warn" ? `Stage age ${warnDays} days or more` : band === "critical" ? `Stage age ${criticalDays} days or more` : "All age bands",
+      this.activeView === "mine" ? "My claims only" : this.activeView === "handoffs" ? "Open handoffs only" : "",
+      search ? `Search: ${search}` : "",
+    ].filter(Boolean).join("  |  ");
+    const footer = "DEE Piping Systems - Work Queue Report";
+    const strip = (text, style, width) => [{ v: text, s: style }, ...Array(width - 1).fill({ v: "", s: style })];
+    const heading = titles => titles.map(v => ({ v, s: "head" }));
+    const count = (rows, from, to = Infinity) => rows.filter(row => { const age = this.stageAge(row) ?? 0; return age >= from && age < to; }).length;
+    const totals = (name, rows, style, numbers = "num") => [{ v: name, s: style },
+      ...[rows.length, count(rows, 0, warnDays), count(rows, warnDays, criticalDays), count(rows, criticalDays), Math.max(0, ...rows.map(row => this.stageAge(row) ?? 0))]
+        .map(v => ({ v, s: numbers }))];
+
+    const summary = {
+      name: "Summary", footer, hideGrid: true, cols: [30, 16, 16, 16, 16, 16], rowHeights: { 1: 34, 2: 22, 4: 32 },
+      rows: [
+        strip("DEE Piping Systems - Work Queue Report", "title", 6),
+        strip(note, "subtitle", 6),
+        [],
+        heading(["Department", "Spools", `Under ${warnDays} days`, `${warnDays} to ${criticalDays - 1} days`, `${criticalDays} days or more`, "Oldest (days)"]),
+        ...departments.map(dept => totals(dept.name, dept.rows, "bodyBold")),
+        totals("Total", all, "head", "head"),
+        [],
+        [{ v: "Stage age = days the spool has been in its current stage. Each department has its own sheet, oldest spool first.", s: "muted" }],
+      ],
+    };
+
+    const columns = ["No.", "Project Code", "Project Name", "Drawing No", "Spool No", "Current Stage", "Next Stage", "Planned Week", "Stage Age (days)", "Status", "Remarks", "Remark By", "Remark Date", "Claimed By"];
+    const sheets = departments.map(dept => ({
+      name: dept.name, footer, cols: [7, 15, 22, 24, 27, 23, 23, 11, 11, 38, 40, 28, 13, 28], rowHeights: { 1: 30, 2: 20, 3: 32 }, freezeRow: 3, filterRow: 3,
+      rows: [
+        strip(`${dept.name}  -  ${dept.rows.length.toLocaleString("en-US")} spools`, "title", columns.length),
+        strip(note, "subtitle", columns.length),
+        heading(columns),
+        ...(dept.rows.length ? dept.rows.map((row, i) => {
+          const id = this.docId(this.spoolKey(row));
+          const remark = this.remarks.get(id);
+          const savedAt = remark ? this.timestampMs(remark.savedAt) : 0;
+          const age = this.stageAge(row);
+          const text = v => ({ v: v ?? "", s: "body" });
+          return [{ v: i + 1, s: "num" }, text(row["Project Code"]), text(row["Project Name"]), text(row["Drawing No"]), { v: row["Spool No"] ?? "", s: "bodyBold" },
+            text(row["Current Stage"]), text(row["Next Stage"]), { v: row.Week || "", s: "num" },
+            { v: age ?? "", s: age >= criticalDays ? "ageCritical" : age >= warnDays ? "ageWarn" : "num" },
+            text(row["Status Message"]), text(remark?.remarks), text(remark?.savedByEmail),
+            // Excel date serial in local time
+            { v: savedAt ? Math.floor((savedAt - new Date(savedAt).getTimezoneOffset() * 60000) / 86400000) + 25569 : "", s: "date" },
+            text(this.assignments.get(id)?.ownerEmail)];
+        }) : [[{ v: "No spools match these filters.", s: "muted" }]]),
+      ],
+    }));
+    return [summary, ...sheets];
+  },
+
+  async exportExcel() {
+    const sheets = this.reportSheets();
+    if (!sheets) { this.toast("No spools match these filters."); return; }
+    try {
+      const blob = await MomXlsx.build(JSZip, sheets).generateAsync({ type: "blob", mimeType: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", compression: "DEFLATE" });
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(blob);
+      link.download = `work-queue-report-${new Date().toLocaleDateString("en-GB").replaceAll("/", "-")}.xlsx`;
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(link.href), 10000);
+    } catch (error) {
+      console.error("Excel export failed", error);
+      this.toast("The Excel file could not be made. Please try again.");
+    }
   },
 
   render() {
