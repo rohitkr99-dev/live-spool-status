@@ -1,4 +1,12 @@
 {
+  "TE/25-26/196|20LAB10BR002|20LAB10BR002_SP2": {
+    "hold_periods": [
+      {
+        "hold_removed": null,
+        "hold_start": "2026-12-08"
+      }
+    ]
+  },
   "TE/25-26/196|20LAB13BR001|20LAB13BR001_SP1": {
     "hold_periods": [
       {
@@ -90,7 +98,7 @@
   "TE/25-26/196|20MAG10BR041|20MAG10BR041_SP1": {
     "hold_periods": [
       {
-        "hold_removed": null,
+        "hold_removed": "2026-12-09",
         "hold_start": "2026-10-28"
       }
     ]
@@ -180,6 +188,14 @@
       {
         "hold_removed": null,
         "hold_start": "2026-11-26"
+      }
+    ]
+  },
+  "TE/25-26/196|22EKT30BR003|22EKT30BR003_SP5": {
+    "hold_periods": [
+      {
+        "hold_removed": null,
+        "hold_start": "2026-12-08"
       }
     ]
   },
@@ -570,8 +586,16 @@
   "TJ/25-26/206|V17566-PIND-0324|V17566-PIND-0324-03": {
     "hold_periods": [
       {
-        "hold_removed": null,
+        "hold_removed": "2026-11-13",
         "hold_start": "2026-11-13"
+      }
+    ]
+  },
+  "TJ/25-26/206|V17566-PIND-0336|V17566-PIND-0336-01": {
+    "hold_periods": [
+      {
+        "hold_removed": null,
+        "hold_start": "2026-12-09"
       }
     ]
   },
@@ -644,6 +668,22 @@
       {
         "hold_removed": null,
         "hold_start": "2026-12-02"
+      }
+    ]
+  },
+  "TJ/25-26/207|251337_1A_LP002_018|251337-1A-LP-018-01": {
+    "hold_periods": [
+      {
+        "hold_removed": null,
+        "hold_start": "2026-12-08"
+      }
+    ]
+  },
+  "TJ/25-26/207|251337_1A_LP002_045|251337-1A-LP-045-09": {
+    "hold_periods": [
+      {
+        "hold_removed": null,
+        "hold_start": "2026-12-08"
       }
     ]
   },
