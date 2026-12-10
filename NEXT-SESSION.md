@@ -8,7 +8,7 @@ I'm continuing work on my `rohitkr99-dev/live-spool-status` repo (the DEE Piping
 
 ## Work Queues Excel formatted report (2026-12-10) - LIVE (PR 34 merged, 154b960; Deploy green; live files checked)
 Summary sheet + formatted department sheets (writer: js/mom-xlsx.js, shared with SIOP minutes - keep both working). Checked by running the real code on the published
-data and opening the file in Excel on this laptop (Excel IS installed; export to PDF via COM works for previews). Ask whether the report is good to send company wide.
+data and opening the file in Excel on this laptop (Excel IS installed; export to PDF via COM works for previews). Ask whether the report is good to send company wide. Summary age columns follow the age filter (3 / 2 / 1) - live 2026-12-10.
 
 ## Work Queues Export to Excel (2026-12-10) - LIVE (PR 33 merged, 3ec0250; Deploy green)
 One sheet per department: selected one(s), or all except Projects when none is selected (person's rule); view, search and age band apply. Tested on live data with

@@ -215,17 +215,21 @@ const WorkQueues = {
     const strip = (text, style, width) => [{ v: text, s: style }, ...Array(width - 1).fill({ v: "", s: style })];
     const heading = titles => titles.map(v => ({ v, s: "head" }));
     const count = (rows, from, to = Infinity) => rows.filter(row => { const age = this.stageAge(row) ?? 0; return age >= from && age < to; }).length;
+    // Only the age columns the filter can fill: all three, the last two with 14+, the last one with 30+.
+    const ages = [[`Under ${warnDays} days`, 0, warnDays], [`${warnDays} to ${criticalDays - 1} days`, warnDays, criticalDays], [`${criticalDays} days or more`, criticalDays]]
+      .slice(band === "critical" ? 2 : band === "warn" ? 1 : 0);
+    const width = ages.length + 3;
     const totals = (name, rows, style, numbers = "num") => [{ v: name, s: style },
-      ...[rows.length, count(rows, 0, warnDays), count(rows, warnDays, criticalDays), count(rows, criticalDays), Math.max(0, ...rows.map(row => this.stageAge(row) ?? 0))]
+      ...[rows.length, ...ages.map(([, from, to]) => count(rows, from, to)), Math.max(0, ...rows.map(row => this.stageAge(row) ?? 0))]
         .map(v => ({ v, s: numbers }))];
 
     const summary = {
-      name: "Summary", footer, hideGrid: true, cols: [30, 16, 16, 16, 16, 16], rowHeights: { 1: 34, 2: 22, 4: 32 },
+      name: "Summary", footer, hideGrid: true, cols: [30, ...Array(width - 1).fill(16)], rowHeights: { 1: 34, 2: 22, 4: 32 },
       rows: [
-        strip("DEE Piping Systems - Work Queue Report", "title", 6),
-        strip(note, "subtitle", 6),
+        strip("DEE Piping Systems - Work Queue Report", "title", width),
+        strip(note, "subtitle", width),
         [],
-        heading(["Department", "Spools", `Under ${warnDays} days`, `${warnDays} to ${criticalDays - 1} days`, `${criticalDays} days or more`, "Oldest (days)"]),
+        heading(["Department", "Spools", ...ages.map(([title]) => title), "Oldest (days)"]),
         ...departments.map(dept => totals(dept.name, dept.rows, "bodyBold")),
         totals("Total", all, "head", "head"),
         [],

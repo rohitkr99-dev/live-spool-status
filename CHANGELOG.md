@@ -2683,3 +2683,8 @@ The person wants to send it to all departments. First sheet "Summary" (spools pe
 department with a title band, the data date and filters used, red column headings frozen and filterable, borders, stage age coloured amber (14+) and red (30+),
 Project Name added, landscape print layout with repeated headings and page numbers. Written with the SIOP tracker's `js/mom-xlsx.js` + JSZip (SheetJS cannot format
 cells); `mom-xlsx.js` gained two age styles and a per-sheet footer (SIOP footer unchanged). Department rules are the same as before.
+
+### 2026-12-10 - Work Queues report: Summary shows only the age columns that apply
+
+Reported: with the 14+ filter the Summary still had an "Under 14 days" column, all zeros. Now: all age bands = three age columns; 14+ = "14 to 29 days" and
+"30 days or more"; 30+ = "30 days or more" only.
