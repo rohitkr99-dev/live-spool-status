@@ -2676,3 +2676,10 @@ New "Export to Excel" button next to the age band filter. It exports every spool
 one sheet per department. With department(s) selected: only those. With none selected: Production, Quality, Painting and Packing & Dispatch - Projects is left out
 (the person's rule). A department with no matching spool still gets its sheet, headings only. Columns: Project Code, Drawing No, Spool No, stages, Planned week,
 Stage age, Status message, Remarks (with who and when), Claimed by. Uses the SheetJS file already in `vendor/`; front-end only.
+
+### 2026-12-10 - Work Queues: the Excel export is now a formatted report
+
+The person wants to send it to all departments. First sheet "Summary" (spools per department: under 14 days, 14-29, 30+, oldest, with a total), then one sheet per
+department with a title band, the data date and filters used, red column headings frozen and filterable, borders, stage age coloured amber (14+) and red (30+),
+Project Name added, landscape print layout with repeated headings and page numbers. Written with the SIOP tracker's `js/mom-xlsx.js` + JSZip (SheetJS cannot format
+cells); `mom-xlsx.js` gained two age styles and a per-sheet footer (SIOP footer unchanged). Department rules are the same as before.

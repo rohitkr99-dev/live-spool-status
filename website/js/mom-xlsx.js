@@ -7,14 +7,14 @@
 
    MomXlsx.build(JSZip, sheets) -> Promise of a zip (call .generateAsync on it)
    sheet = { name, cols: [widths], rows: [[cell, ...], ...], rowHeights: {rowNumber: points},
-             freezeRow: n (rows above and including n stay visible), filterRow: n, hideGrid: bool }
+             freezeRow: n (rows above and including n stay visible), filterRow: n, hideGrid: bool, footer: text }
    cell  = text | number | { v: text|number, s: styleName } | null (no cell)
-   Style names: plain, title, subtitle, label, head, body, bodyBold, date, num, section, muted
+   Style names: plain, title, subtitle, label, head, body, bodyBold, date, num, section, muted, ageWarn, ageCritical
    A number with style "date" is an Excel date serial number. */
 (function (root) {
   "use strict";
 
-  var STYLE = { plain: 0, title: 1, subtitle: 2, label: 3, head: 4, body: 5, bodyBold: 6, date: 7, num: 8, section: 9, muted: 10 };
+  var STYLE = { plain: 0, title: 1, subtitle: 2, label: 3, head: 4, body: 5, bodyBold: 6, date: 7, num: 8, section: 9, muted: 10, ageWarn: 11, ageCritical: 12 };
 
   var MAIN = "http://schemas.openxmlformats.org/spreadsheetml/2006/main";
   var REL = "http://schemas.openxmlformats.org/officeDocument/2006/relationships";
@@ -23,7 +23,7 @@
   var STYLES_XML = HEAD +
     '<styleSheet xmlns="' + MAIN + '">' +
     '<numFmts count="1"><numFmt numFmtId="164" formatCode="dd\\-mmm\\-yyyy"/></numFmts>' +
-    '<fonts count="7">' +
+    '<fonts count="9">' +
     '<font><sz val="11"/><name val="Calibri"/><family val="2"/></font>' +
     '<font><b/><sz val="16"/><color rgb="FFFFFFFF"/><name val="Calibri"/><family val="2"/></font>' +
     '<font><b/><sz val="12"/><color rgb="FF7A1F21"/><name val="Calibri"/><family val="2"/></font>' +
@@ -31,13 +31,17 @@
     '<font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/><family val="2"/></font>' +
     '<font><i/><sz val="10"/><color rgb="FF666666"/><name val="Calibri"/><family val="2"/></font>' +
     '<font><b/><sz val="12"/><name val="Calibri"/><family val="2"/></font>' +
+    '<font><b/><sz val="11"/><color rgb="FF7F5300"/><name val="Calibri"/><family val="2"/></font>' +
+    '<font><b/><sz val="11"/><color rgb="FF9C0006"/><name val="Calibri"/><family val="2"/></font>' +
     '</fonts>' +
-    '<fills count="5">' +
+    '<fills count="7">' +
     '<fill><patternFill patternType="none"/></fill>' +
     '<fill><patternFill patternType="gray125"/></fill>' +
     '<fill><patternFill patternType="solid"><fgColor rgb="FFA82E30"/><bgColor indexed="64"/></patternFill></fill>' +
     '<fill><patternFill patternType="solid"><fgColor rgb="FFF6E7E7"/><bgColor indexed="64"/></patternFill></fill>' +
     '<fill><patternFill patternType="solid"><fgColor rgb="FFF2F2F2"/><bgColor indexed="64"/></patternFill></fill>' +
+    '<fill><patternFill patternType="solid"><fgColor rgb="FFFFEB9C"/><bgColor indexed="64"/></patternFill></fill>' +
+    '<fill><patternFill patternType="solid"><fgColor rgb="FFFFC7CE"/><bgColor indexed="64"/></patternFill></fill>' +
     '</fills>' +
     '<borders count="2">' +
     '<border><left/><right/><top/><bottom/><diagonal/></border>' +
@@ -45,7 +49,7 @@
     '<top style="thin"><color rgb="FFBFBFBF"/></top><bottom style="thin"><color rgb="FFBFBFBF"/></bottom><diagonal/></border>' +
     '</borders>' +
     '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>' +
-    '<cellXfs count="11">' +
+    '<cellXfs count="13">' +
     '<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>' +
     '<xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1" applyAlignment="1"><alignment vertical="center"/></xf>' +
     '<xf numFmtId="0" fontId="2" fillId="3" borderId="0" xfId="0" applyFont="1" applyFill="1" applyAlignment="1"><alignment vertical="center"/></xf>' +
@@ -57,6 +61,8 @@
     '<xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="top"/></xf>' +
     '<xf numFmtId="0" fontId="6" fillId="4" borderId="0" xfId="0" applyFont="1" applyFill="1" applyAlignment="1"><alignment vertical="center"/></xf>' +
     '<xf numFmtId="0" fontId="5" fillId="0" borderId="0" xfId="0" applyFont="1"/>' +
+    '<xf numFmtId="0" fontId="7" fillId="5" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="top"/></xf>' +
+    '<xf numFmtId="0" fontId="8" fillId="6" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="top"/></xf>' +
     '</cellXfs>' +
     '<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles>' +
     '</styleSheet>';
@@ -124,7 +130,7 @@
       "<sheetData>" + rows + "</sheetData>" + filter +
       '<pageMargins left="0.5" right="0.5" top="0.6" bottom="0.6" header="0.3" footer="0.3"/>' +
       '<pageSetup paperSize="9" orientation="landscape" fitToWidth="1" fitToHeight="0"/>' +
-      "<headerFooter><oddFooter>&amp;LSIOP Meeting Tracker&amp;CPage &amp;P of &amp;N&amp;R&amp;D</oddFooter></headerFooter>" +
+      "<headerFooter><oddFooter>&amp;L" + esc(sheet.footer || "SIOP Meeting Tracker") + "&amp;CPage &amp;P of &amp;N&amp;R&amp;D</oddFooter></headerFooter>" +
       "</worksheet>";
   }
 

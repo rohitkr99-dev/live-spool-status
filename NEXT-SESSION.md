@@ -6,6 +6,10 @@ Paste this to start the next chat cold.
 
 I'm continuing work on my `rohitkr99-dev/live-spool-status` repo (the DEE Piping Systems spool tracker). Read `CHANGELOG.md` first — it has the project's full history and reasoning. This file is just the handoff for exactly where I left off.
 
+## Work Queues Excel formatted report (2026-12-10) - branch `work-queue-report`, PR open, NOT merged
+Summary sheet + formatted department sheets (writer: js/mom-xlsx.js, shared with SIOP minutes - keep both working). Checked by running the real code on the published
+data and opening the file in Excel on this laptop (Excel IS installed; export to PDF via COM works for previews). The person has been sent a sample to approve.
+
 ## Work Queues Export to Excel (2026-12-10) - LIVE (PR 33 merged, 3ec0250; Deploy green)
 One sheet per department: selected one(s), or all except Projects when none is selected (person's rule); view, search and age band apply. Tested on live data with
 the code drawn into the page (file read back in memory, counts matched the screen); no file was actually downloaded. Ask the person whether a downloaded file opens well.
