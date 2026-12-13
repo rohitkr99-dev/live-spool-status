@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-12T23:42:35.423640",
+  "generated_at": "2026-12-13T11:36:29.212209",
   "master_spools": [
     {
       "Composite Key": "TJ/25-26/172|1-V17556-PIND-0005|1-LHP-X169-01",
@@ -788721,7 +788721,7 @@
     }
   ],
   "dashboard_summary": {
-    "generated_at": "2026-12-12T23:42:29.386034",
+    "generated_at": "2026-12-13T11:36:18.878871",
     "kpis": {
       "total_spools": 18779,
       "planned": 14124,
@@ -791873,7 +791873,7 @@
     }
   ],
   "s_curve_summary": {
-    "as_of": "2026-12-12",
+    "as_of": "2026-12-13",
     "overall": {
       "total_scope": 18779,
       "points": [
