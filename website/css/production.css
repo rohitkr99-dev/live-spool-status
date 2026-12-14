@@ -296,3 +296,43 @@ table.production-table {
 .loose-split > div { display: flex; flex-direction: column; gap: 6px; }
 @media (max-width: 1100px) { .kpi-card--loose { grid-column: 1 / -1; } }
 @media (max-width: 520px) { .loose-split { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* ---- Fit-Up Balance DB by Group (2026-12-14) ---- */
+.fitup-balance { margin-top: 20px; }
+.fitup-controls {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px;
+  padding: 4px 0 10px; font-size: 13px;
+}
+.fitup-controls__group { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 8px; }
+.fitup-controls label { font-weight: 600; color: var(--frost-dim); }
+.fitup-controls select {
+  border-radius: 8px; border: 1px solid rgba(23,21,43,0.15); padding: 5px 8px; font-size: 13px;
+  background: var(--bg-2); color: var(--frost);
+}
+.fitup-controls--checks { border-top: 1px solid rgba(23,21,43,0.08); padding-top: 10px; }
+.fitup-controls--checks label { display: inline-flex; align-items: center; gap: 6px; font-weight: 500; }
+.fitup-controls__spacer { flex: 1; }
+.fitup-summary { font-weight: 700; color: var(--frost); }
+.fitup-scroll { max-height: 480px; }
+table.fitup-table { border-collapse: collapse; width: 100%; font-size: 13px; }
+.fitup-table thead th {
+  position: sticky; top: 0; z-index: 1; background: var(--bg-1); color: var(--frost); text-align: left;
+  padding: 8px 12px; border-bottom: 1px solid rgba(23,21,43,0.12); white-space: nowrap;
+}
+.fitup-table thead th[data-sort] { cursor: pointer; user-select: none; }
+.fitup-table thead th[data-sort]:hover { color: var(--ice); }
+.fitup-table th.num, .fitup-table td.num { text-align: right; font-variant-numeric: tabular-nums; }
+.fitup-table tbody td, .fitup-table tfoot td { padding: 6px 12px; border-bottom: 1px solid rgba(23,21,43,0.06); white-space: nowrap; }
+.fitup-table tbody tr[data-group] { cursor: pointer; }
+.fitup-table tbody tr[data-group]:hover td { background: rgba(67,51,165,0.05); }
+.fitup-table tbody tr.is-open td:first-child { box-shadow: inset 3px 0 0 var(--ember); font-weight: 700; }
+.fitup-table tbody tr.is-nogroup td:first-child { color: var(--frost-faint); font-style: italic; }
+.fitup-table tfoot td { font-weight: 700; background: var(--bg-3); color: var(--frost); position: sticky; bottom: 0; }
+.fitup-table td.fitup-balance-cell {
+  background-image: linear-gradient(to right, var(--ember-soft) var(--fill), transparent var(--fill));
+}
+.fitup-table th.fitup-wk { min-width: 56px; }
+.fitup-drill { margin-top: 16px; padding-top: 10px; border-top: 1px solid rgba(23,21,43,0.08); }
+.fitup-drill__head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.fitup-drill__head h4 { margin: 0; font-size: 14px; color: var(--frost); }
+.fitup-table--drill tbody td { font-size: 12.5px; }

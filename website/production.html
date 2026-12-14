@@ -29,7 +29,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;700;800;900&family=Manrope:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 
 <link rel="stylesheet" href="css/styles.css?v=20260921">
-<link rel="stylesheet" href="css/production.css?v=20261201">
+<link rel="stylesheet" href="css/production.css?v=20261214">
 <link rel="stylesheet" href="css/studio.css?v=20261019">
 </head>
 <body>
@@ -236,6 +236,77 @@
           <div class="chart-card__body"><canvas id="chart-backlog-packed"></canvas></div>
         </div>
       </section>
+
+    </section>
+
+    <!-- ============ FIT-UP BALANCE DB BY GROUP ============ -->
+    <section id="fitup-balance-section" class="fitup-balance" aria-label="Fit-Up balance DB by group" hidden>
+
+      <section class="charts-grid__head">
+        <h3 data-i18n="production.fitup.title">Fit-Up Balance DB by Group</h3>
+        <span class="chart-card__hint" data-i18n="production.fitup.hint">Fit-Up DB (inch dia) still to be fitted up: each spool's DB minus its Fit-Up DB entries, for spools whose welding is not finished. Pick a week range to see the backlog at each group; click a group to see its spools.</span>
+      </section>
+
+      <p id="fitup-balance-waiting" class="chart-card__hint" hidden data-i18n="production.fitup.waiting">Fit-Up balance data will appear after the next data refresh.</p>
+
+      <div id="fitup-balance-body" class="chart-card chart-card--full">
+        <div class="fitup-controls">
+          <div class="fitup-controls__group">
+            <label for="fitup-basis" data-i18n="production.fitup.basis">Week basis</label>
+            <select id="fitup-basis">
+              <option value="iw" data-i18n="production.fitup.basisInitial">Initial Week Planned</option>
+              <option value="w" data-i18n="production.fitup.basisCurrent">Current Week</option>
+            </select>
+          </div>
+          <div class="fitup-controls__group">
+            <label for="fitup-from" data-i18n="production.fitup.from">From</label>
+            <select id="fitup-from"></select>
+            <label for="fitup-to" data-i18n="production.fitup.to">to</label>
+            <select id="fitup-to"></select>
+            <button type="button" class="btn btn--ghost btn--tiny" data-fitup-preset="lastWeek" data-i18n="production.fitup.presetLast">Up to last week</button>
+            <button type="button" class="btn btn--ghost btn--tiny" data-fitup-preset="thisWeek" data-i18n="production.fitup.presetThis">Up to this week</button>
+            <button type="button" class="btn btn--ghost btn--tiny" data-fitup-preset="all" data-i18n="production.fitup.presetAll">All weeks</button>
+          </div>
+          <div class="fitup-controls__group">
+            <label for="fitup-project" data-i18n="common.project">Project</label>
+            <select id="fitup-project"></select>
+          </div>
+        </div>
+        <div class="fitup-controls fitup-controls--checks">
+          <label><input type="checkbox" id="fitup-by-week"> <span data-i18n="production.fitup.byWeek">Show week by week</span></label>
+          <label><input type="checkbox" id="fitup-include-hold"> <span data-i18n="production.fitup.includeHold">Include spools on hold</span> <span id="fitup-hold-count"></span></label>
+          <label><input type="checkbox" id="fitup-include-noweek"> <span data-i18n="production.fitup.includeNoWeek">Include spools with no week</span> <span id="fitup-noweek-count"></span></label>
+          <span class="fitup-controls__spacer"></span>
+          <span id="fitup-summary" class="fitup-summary"></span>
+          <button type="button" class="btn-export" id="fitup-export-btn" data-i18n="common.exportToExcel">Export to Excel</button>
+        </div>
+
+        <p id="fitup-empty" class="chart-card__hint" hidden data-i18n="production.fitup.empty">No pending Fit-Up DB for this selection.</p>
+        <div class="table-scroll fitup-scroll">
+          <table id="fitup-table" class="fitup-table">
+            <thead id="fitup-head"></thead>
+            <tbody id="fitup-body"></tbody>
+            <tfoot id="fitup-foot"></tfoot>
+          </table>
+        </div>
+
+        <div id="fitup-drill" class="fitup-drill" hidden>
+          <div class="fitup-drill__head">
+            <h4 id="fitup-drill-title"></h4>
+            <button type="button" class="btn btn--ghost btn--tiny" id="fitup-drill-close" data-i18n="production.fitup.close">Close</button>
+          </div>
+          <div class="table-scroll fitup-scroll">
+            <table class="fitup-table fitup-table--drill">
+              <thead><tr>
+                <th data-i18n="common.project">Project</th><th data-i18n="production.fitup.drawingNo">Drawing No</th><th data-i18n="production.fitup.spoolNo">Spool No</th>
+                <th class="num" data-i18n="production.fitup.initialWeek">Initial Week</th><th class="num" data-i18n="production.fitup.currentWeek">Current Week</th>
+                <th class="num" data-i18n="production.fitup.totalDb">Total DB</th><th class="num" data-i18n="production.fitup.doneDb">Fit-Up done</th><th class="num" data-i18n="production.fitup.balanceDb">Balance DB</th><th></th>
+              </tr></thead>
+              <tbody id="fitup-drill-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
 
     </section>
 
@@ -472,7 +543,7 @@
      string any time these files change. -->
 
 <script src="js/user-menu.js?v=20260920b"></script>
-<script src="js/i18n.js?v=20261201b"></script>
+<script src="js/i18n.js?v=20261214"></script>
 
 <script src="vendor/chart.umd.min.js"></script>
 <script src="vendor/chartjs-plugin-datalabels.min.js"></script>
@@ -494,12 +565,13 @@
 </script>
 <script src="js/chartTheme.js?v=20260920b"></script>
 <script src="js/studio-theme.js?v=20261019"></script>
-<script src="js/production-data.js?v=20260921"></script>
+<script src="js/production-data.js?v=20261214"></script>
 <script src="js/production-kpi.js?v=20261201b"></script>
 <script src="js/production-filters.js?v=20260731"></script>
 <script src="js/production-charts.js?v=20261008b"></script>
 <script src="js/production-table.js?v=20260921"></script>
-<script src="js/production-app.js?v=20260921"></script>
+<script src="js/production-fitup-balance.js?v=20261214"></script>
+<script src="js/production-app.js?v=20261214"></script>
 <script src="js/production-pdfExport.js?v=20260904"></script>
 
 </body>
