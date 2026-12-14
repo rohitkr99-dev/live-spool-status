@@ -280,6 +280,40 @@ def build_kpis(records: list[SpoolRecord], excluded_not_released: int = 0) -> di
     }
 
 
+def _week_number(label: str) -> int | None:
+    digits = re.search(r"\d+", label or "")
+    return int(digits.group()) if digits else None
+
+
+def build_fitup_pendency(records: list[SpoolRecord]) -> dict[str, Any]:
+    """
+    Fit-Up DB still to do, by group (requested 2026-12-14). One row per released, non-loose spool whose welding is not
+    finished (the same set as the Fabrication In Progress / Not Started cards). DB = Inch Dia; done = Inch Dia summed over the
+    spool's Fit-Up DB rows, capped at the spool's own Inch Dia. Spools with no balance left are left out. The page adds up the rows for whatever week range is picked,
+    so the rows are sent as they are. iw = Initial Week Planned, w = Week (current plan), both from the Weekly Master Planning Sheet; both are week numbers or null.
+    """
+    rows = []
+    for r in records:
+        if r.welding_status not in ("in_progress", "not_started") or r.category_key == "loose":
+            continue
+        total = r.inch_dia or 0.0
+        if total - r.fitup_done_db <= 0:
+            continue
+        rows.append({
+            "pc": r.project_code,
+            "pn": r.project_name,
+            "dr": r.drawing_no,
+            "sp": r.spool_no,
+            "g": r.group,
+            "iw": _week_number(r.initial_week),
+            "w": _week_number(r.week_planned),
+            "db": round(total, 2),
+            "done": round(min(r.fitup_done_db, total), 2),
+            "hold": r.currently_on_hold,
+        })
+    return {"current_week": fiscal_week_info(today())["week_number"], "spools": rows}
+
+
 def build_hold_by_project_stage(
     records: list[SpoolRecord], stage_labels: dict[str, str]
 ) -> dict[str, dict[str, int]]:

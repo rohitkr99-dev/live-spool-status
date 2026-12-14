@@ -2688,3 +2688,18 @@ cells); `mom-xlsx.js` gained two age styles and a per-sheet footer (SIOP footer 
 
 Reported: with the 14+ filter the Summary still had an "Under 14 days" column, all zeros. Now: all age bands = three age columns; 14+ = "14 to 29 days" and
 "30 days or more"; 30+ = "30 days or more" only.
+
+### 2026-12-14 - Production page: Fit-Up Balance DB by Group (week range filter)
+
+The person asked for the pending Fit-Up DB per group (the team-wise numbers worked out in chat on 2026-12-11) as a table on the Production page, with a week range filter.
+**Pipeline:** `src/production/ageing.py` reads Group, Initial Week Planned and Week from the Weekly Master Planning Sheet and sums each spool's Fit-Up DB sheet Inch Dia
+(`build_fitup_done_lookup`; cancelled joints skipped). `summary.py -> build_fitup_pendency` adds `fitup_pendency` to the production bundle (`9c94afa0a9.json`): one row per released,
+non-loose spool whose welding is not finished and that still has balance (balance = Inch Dia minus Fit-Up DB entries, never below 0). About 900 rows, +0.15 MB.
+**Page:** new section before "Currently on Hold" (`js/production-fitup-balance.js`, `production.html`, `css/production.css`, Thai/English labels in `js/i18n.js`). From/To week
+(default: up to last week, i.e. fiscal week 37 today) on **Initial Week Planned** (person's rule) or Current Week; presets; project filter; "show week by week" heat-map columns;
+tick boxes for spools on hold (off) and spools with no week / not in the Weekly file (off, shown as "No group"); click a group for its spools (Project, Drawing No, Spool No together);
+Export to Excel (group sheet + spool sheet). Tests: `tests/test_fitup_pendency.py`.
+**Checked:** default range 281 spools / 4,170 DB (matches an independent sum of the bundle); all weeks 14,774 DB with a group + 1,545 DB (72 spools) with none; drill-down, week
+columns, Thai, and the Excel sheets were exercised in the browser on the real December files (login bypassed in a throwaway copy). **Why not the Weekly sheet's own "Fit-Up bal. as on date":**
+it agrees with the Fit-Up DB sheet on all but 22 in-scope spools (about 215 DB lower overall) and is missing for spools not in the Weekly file; the sheet sum covers every spool.
+Thai wording is a suggestion, not confirmed by the shop floor. The new field appears on the live page after the first sync that runs the new code.

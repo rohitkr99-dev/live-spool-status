@@ -120,6 +120,28 @@ class SpoolRecord:
     weight: float | None = None
     surface_area: float | None = None
     week: str = ""
+    # Fit-Up pendency by group (2026-12-14): Group and Initial Week Planned from the Weekly workbook's
+    # Master Planning Sheet; Fit-Up DB done = Inch Dia summed over this spool's Fit-Up DB rows.
+    group: str = ""
+    initial_week: str = ""
+    week_planned: str = ""
+    fitup_done_db: float = 0.0
+
+
+def build_fitup_done_lookup(fitup_db_df) -> dict[str, float]:
+    """Composite Key -> Inch Dia summed over the spool's Fit-Up DB rows (one row per joint). Cancelled joints are skipped."""
+    if fitup_db_df is None or fitup_db_df.empty:
+        return {}
+    done: dict[str, float] = {}
+    for row in fitup_db_df.to_dict(orient="records"):
+        if str(row.get("Cancelled") or "").strip().lower() == "yes":
+            continue
+        inch = _to_float(row.get("Inch Dia"))
+        if not inch:
+            continue
+        ck = create_composite_key(row.get("Project Code"), row.get("Drawing No"), row.get("Spool No"))
+        done[ck] = done.get(ck, 0.0) + inch
+    return done
 
 
 def build_spool_records(
@@ -131,6 +153,7 @@ def build_spool_records(
     siop_planned_df=None,
     hold_tracking_path=hold_ledger.DEFAULT_HOLD_LEDGER_PATH,
     fitup_db_lookup=None,
+    fitup_done_lookup=None,
 ) -> tuple[list[SpoolRecord], int]:
     """
     Returns (records, excluded_not_released_count). See Rule 0 in
@@ -156,6 +179,9 @@ def build_spool_records(
     planned_start_lookup: dict[str, date] = {}
     planned_start_source: dict[str, str] = {}
     material_hold_days_lost_lookup: dict[str, int] = {}
+    group_lookup: dict[str, str] = {}
+    initial_week_lookup: dict[str, str] = {}
+    week_planned_lookup: dict[str, str] = {}
     reference_today = today()
     for row_dict in master_planning_df.to_dict(orient="records"):
         ck = create_composite_key(
@@ -167,6 +193,10 @@ def build_spool_records(
         if planned_start is not None:
             planned_start_lookup[ck] = planned_start
             planned_start_source[ck] = "weekly"
+
+        group_lookup[ck] = str(row_dict.get("Group") or "").strip()
+        initial_week_lookup[ck] = str(row_dict.get("Initial Week Planned") or "").strip()
+        week_planned_lookup[ck] = str(row_dict.get("Week") or "").strip()
 
         days_lost = material_hold_working_days_lost(
             row_dict.get("Initial Week Planned"),
@@ -259,6 +289,10 @@ def build_spool_records(
             weight=_to_float(row.get(fields["weight_field"])),
             surface_area=_to_float(row.get(fields["surface_area_field"])),
             week=str(row.get("Week") or ""),
+            group=group_lookup.get(ck, ""),
+            initial_week=initial_week_lookup.get(ck, ""),
+            week_planned=week_planned_lookup.get(ck, ""),
+            fitup_done_db=(fitup_done_lookup or {}).get(ck, 0.0),
         )
 
         record.currently_on_hold = hold_ledger.is_currently_on_hold(hold_store, ck)

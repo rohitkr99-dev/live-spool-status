@@ -40,6 +40,7 @@ const ProductionApp = {
     this.populateGlobalFilters(store);
     ProductionCharts.render(store);
     ProductionTable.init(store);
+    FitupBalance.init(store);
 
     document.getElementById("last-updated").textContent = ProductionKPI.formatTimestamp(store.generatedAt);
     document.getElementById("clear-data-btn").hidden = false;
