@@ -6,11 +6,10 @@ Paste this to start the next chat cold.
 
 I'm continuing work on my `rohitkr99-dev/live-spool-status` repo (the DEE Piping Systems spool tracker). Read `CHANGELOG.md` first — it has the project's full history and reasoning. This file is just the handoff for exactly where I left off.
 
-## Production: Fit-Up Balance DB by Group (2026-12-14) - PR OPEN, NOT MERGED (branch feature/fitup-group-balance)
+## Production: Fit-Up Balance DB by Group (2026-12-14) - MERGED (PR 35, db00b93); deploy started, live check still to do
 New table on the Production page: Fit-Up DB (inch dia) still to do per group, week range From/To on Initial Week Planned (or Current Week), project filter, week-by-week columns,
 spools on hold / no-week tick boxes, click a group for its spools, Excel export. Needs the sync to run the new code before the page shows data (until then it says "will appear after the
-next data refresh"). Default range = up to last week (37 today): 281 spools, 4,170 DB; all weeks 14,774 DB + 1,545 DB in 72 spools with no group/week. Waiting on: the person's review
-and go-ahead to merge; whether the Thai wording is right. The person's Weekly file updated 2026-12-11 was used on the laptop only - the live data comes from Drive.
+next data refresh"). Default range = up to last week (37 today): 281 spools, 4,170 DB; all weeks 14,774 DB + 1,545 DB in 72 spools with no group/week. Still to do: after the next hourly sync, open the live Production page and check the table shows data (default 281 spools / 4,170 DB on 14-Dec data, will move); ask whether the Thai wording is right. The person's Weekly file updated 2026-12-11 was used on the laptop only - the live data comes from Drive.
 
 ## Work Queues Excel formatted report (2026-12-10) - LIVE (PR 34 merged, 154b960; Deploy green; live files checked)
 Summary sheet + formatted department sheets (writer: js/mom-xlsx.js, shared with SIOP minutes - keep both working). Checked by running the real code on the published
