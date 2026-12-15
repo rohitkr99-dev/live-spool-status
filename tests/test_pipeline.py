@@ -295,14 +295,14 @@ def test_line_history_sheet_cannot_hold_back_stage_when_dpr_shows_dispatch_end_t
         {
             "Project Code": "P001", "Drawing No": "D001",
             "Spool No": "S001", "Joint No": "SW-1",
-            "Weld FitUp Date": "2026-01-05",
-            "Welding FRun Date": "2026-01-06",
+            "Weld FitUp Date": pd.Timestamp("2026-01-05"),
+            "Welding FRun Date": pd.Timestamp("2026-01-06"),
         },
         {
             "Project Code": "P001", "Drawing No": "D001",
             "Spool No": "S001", "Joint No": "SW-2",
-            "Weld FitUp Date": "2026-01-05",
-            "Welding FRun Date": None,  # e.g. a repair joint gap
+            "Weld FitUp Date": pd.Timestamp("2026-01-05"),
+            "Welding FRun Date": pd.NaT,  # e.g. a repair joint gap
         },
     ])
     monkeypatch.setattr(
@@ -443,7 +443,8 @@ def test_write_dashboard_bundle_publishes_to_website(pipeline, tmp_path):
     }
 
     processed_path = pipeline.write_dashboard_bundle(summary_outputs, [])
-    published_path = website_data_folder / "dashboard_data.json"
+    # The bundle's file name comes from settings (output_files.dashboard_bundle) - not necessarily "dashboard_data.json".
+    published_path = website_data_folder / pipeline.settings["output_files"]["dashboard_bundle"]
 
     assert processed_path.exists()
     assert published_path.exists()

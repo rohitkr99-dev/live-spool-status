@@ -2730,3 +2730,14 @@ Not changed on purpose: group names that differ only in spelling in the Weekly f
 `config/production_rules.json -> welding_finish_fields.siop_planned_start_field` said "Start Date", a column that does not exist after the SIOP workbook is read (its "Planned Start Date" is renamed to "SIOP Planned Start" by
 `config/column_mapping.json`), so the SIOP fallback for Planned Start never filled any spool. Now "SIOP Planned Start". Checked on the December files, before and after: exactly 32 spools change - all NE Taweelah, in the SIOP file but not in the Weekly sheet, Planned Start
 14-Dec-2026 from SIOP; status "No Planned Start" -> "Welding Finish", delay status "On Time". "With Planned Start" 11,525 -> 11,557, "Missing Planned Start" 3,103 -> 3,071, "From SIOP" 0 -> 32; no other KPI changes. Weekly always wins; SIOP only fills a gap.
+
+### 2026-12-15 - Tests: all 35 old failures and the production_classify import error fixed (tests only)
+
+The full suite is green again: 420 passed, 0 failed (it was 35 failed + 1 uncollectable file). No code under `src/` or `config/` changed - every failure was a test that had fallen behind deliberate behaviour:
+- `test_ageing`, `test_summary`: ages and planning variance count WORKING days (`utils.days_between` / `working_day_variance`: no Sat/Sun, no `config/holidays.json` dates), not calendar days; the Welding stage's date field is "Welding Finish" (`config/stages.json`); Fit-Up Age with no Line History is PDQC (or today) minus Planned Start; the Line History column is "LH Fit-Up Last Date" (was "LH Fit-Up Age"). Expectations are now computed with the same working-day helper.
+- `test_business_rules`, `test_merge`: the "Partial Fit-Up/Welding" stage (added 2026-08-10) is the next stage after Fit-Up, and a mix of fitted/not-fitted joints classifies as that stage, not "Fit-Up".
+- `test_rework_pdqc_rule`: the rule reads the "Packing Release Date" column (since 2026-08-31), not "Final Status"; the test rows now use it ("Accept" is written as "Packing Release").
+- `test_painting_fiscal_week`: `build_weekly_trend` now also counts pending spools, so the test spools carry `is_complete`, `surface_area`, `week_planned` and the expected rows the three new open-spool fields.
+- `test_pipeline`: the bundle file name comes from `output_files.dashboard_bundle` (an obfuscated name), not "dashboard_data.json"; the Line History test frame uses real dates (`pd.Timestamp` / `NaT`) like the reader gives, because a str/None mix cannot be compared.
+- `test_production_classify`: `welding_finish` lives in `src/welding_finish.py` (shared), not `src/production/`.
+No production bug was found while fixing these.

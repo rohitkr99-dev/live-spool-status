@@ -161,7 +161,7 @@ def test_nothing_started_shows_fabrication_yet_to_start(engine):
     result = engine.evaluate_row(row)
 
     assert result.current_stage == "Fit-Up"
-    assert result.next_stage == "Welding"
+    assert result.next_stage == "Partial Fit-Up/Welding"   # the mid-stage added 2026-08-10 (config/stages.json)
     assert result.completed is False
     assert result.status_message == "Fabrication Yet to Start"
 

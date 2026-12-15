@@ -9,6 +9,7 @@ the repo's real state/hold_tracking.json.
 import pandas as pd
 import pytest
 
+from constants import REWORK_PACKING_STATUS
 from rework_pdqc_rule import (
     CURRENTLY_ON_HOLD,
     REWORK_HOLD_EXCEPTION,
@@ -28,10 +29,11 @@ def _spool(pdqc=None, rfp=None):
 
 
 def _rework_row(status, offer_date):
+    """The rule reads the "Packing Release Date" column (K) since 2026-08-31; "Accept" is written here as its real value, "Packing Release"."""
     return {
         "Project Code": "P001", "Drawing No": "D001", "Spool No": "S001",
         "Prod Offer Date": pd.Timestamp(offer_date),
-        "Final Status": status,
+        REWORK_PACKING_STATUS: "Packing Release" if status == "Accept" else status,
     }
 
 

@@ -36,6 +36,11 @@ from painting.summary import (
 )
 
 
+def _done(days, rfp):
+    """A completed spool as build_weekly_trend() now reads it (it also counts the pending ones, hence the extra fields)."""
+    return {"total_cycle_days": days, "rfp_date": rfp, "is_complete": True, "surface_area": None, "week_planned": None}
+
+
 def test_week_1_starts_march_30_2026():
     assert _fiscal_week_label(date(2026, 3, 30)) == "Week 1"
 
@@ -65,11 +70,14 @@ def test_period_keys_weekly_slot_is_a_sort_key_not_a_label():
 
 def test_build_weekly_trend_labels_use_fiscal_week():
     merged = [
-        {"total_cycle_days": 5, "rfp_date": "2026-04-01"},
-        {"total_cycle_days": 7, "rfp_date": "2026-04-02"},
+        _done(5, "2026-04-01"),
+        _done(7, "2026-04-02"),
     ]
     result = build_weekly_trend(merged)
-    assert result == [{"week": "Week 1", "median_days": 6, "count": 2}]
+    assert result == [{
+        "week": "Week 1", "median_days": 6, "count": 2,
+        "open_count": 0, "open_surface_area": 0, "planned_open_surface_area": 0,
+    }]
 
 
 # ---------------------------------------------------------------
@@ -80,8 +88,8 @@ def test_build_weekly_trend_labels_use_fiscal_week():
 def test_prior_cycle_week_52_sorts_before_this_cycles_week_1():
     """The exact scenario the person traced: 26 March 2026 (Week 52 of FY25-26) must land before 1 April 2026 (Week 1 of FY26-27), not after by alphabetical accident."""
     merged = [
-        {"total_cycle_days": 10, "rfp_date": "2026-03-26"},  # prior cycle's Week 52
-        {"total_cycle_days": 20, "rfp_date": "2026-04-01"},  # this cycle's Week 1
+        _done(10, "2026-03-26"),  # prior cycle's Week 52
+        _done(20, "2026-04-01"),  # this cycle's Week 1
     ]
     result = build_weekly_trend(merged)
     assert [row["week"] for row in result] == ["Week 52", "Week 1"]
@@ -90,8 +98,8 @@ def test_prior_cycle_week_52_sorts_before_this_cycles_week_1():
 def test_prior_cycle_week_50_sorts_before_this_cycles_week_23():
     """A wider gap, same real-world shape as what the person found (Week 50/51/52 sorting after Week 23)."""
     merged = [
-        {"total_cycle_days": 5, "rfp_date": "2026-09-01"},  # this cycle's Week 23
-        {"total_cycle_days": 5, "rfp_date": "2026-03-10"},  # prior cycle's Week 50
+        _done(5, "2026-09-01"),  # this cycle's Week 23
+        _done(5, "2026-03-10"),  # prior cycle's Week 50
     ]
     result = build_weekly_trend(merged)
     assert [row["week"] for row in result] == ["Week 50", "Week 23"]

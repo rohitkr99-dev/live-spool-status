@@ -8,7 +8,7 @@ import pandas as pd
 import pytest
 
 from ageing import AgeingEngine
-from utils import today
+from utils import days_between, today
 
 
 @pytest.fixture
@@ -18,6 +18,11 @@ def engine():
 
 def _iso(days_ago: int) -> str:
     return (today() - timedelta(days=days_ago)).isoformat()
+
+
+def _age(days_ago: int, end_days_ago: int = 0) -> int:
+    """Ages count WORKING days (no Saturdays, Sundays or config/holidays.json dates - utils.days_between), not calendar days."""
+    return days_between(today() - timedelta(days=days_ago), today() - timedelta(days=end_days_ago))
 
 
 def _row(**overrides):
@@ -50,7 +55,7 @@ def test_total_age_uses_planned_start_when_only_anchor_available(engine):
         "Planned Start": _iso(10),
     })
 
-    assert engine.determine_total_age(row) == 10
+    assert engine.determine_total_age(row) == _age(10)
 
 
 def test_total_age_uses_first_fitup_when_no_planned_start(engine):
@@ -59,7 +64,7 @@ def test_total_age_uses_first_fitup_when_no_planned_start(engine):
         "First Fit-Up": _iso(7),
     })
 
-    assert engine.determine_total_age(row) == 7
+    assert engine.determine_total_age(row) == _age(7)
 
 
 def test_total_age_uses_earliest_of_planned_start_and_first_fitup(engine):
@@ -77,7 +82,7 @@ def test_total_age_uses_earliest_of_planned_start_and_first_fitup(engine):
         "First Fit-Up": _iso(20),
     })
 
-    assert engine.determine_total_age(row) == 20
+    assert engine.determine_total_age(row) == _age(20)
 
 
 def test_total_age_uses_earliest_of_all_three_anchor_fields(engine):
@@ -88,7 +93,7 @@ def test_total_age_uses_earliest_of_all_three_anchor_fields(engine):
         "First Welding": _iso(12),
     })
 
-    assert engine.determine_total_age(row) == 12
+    assert engine.determine_total_age(row) == _age(12)
 
 
 def test_total_age_falls_back_to_pdqc_when_no_start_dates(engine):
@@ -101,7 +106,7 @@ def test_total_age_falls_back_to_pdqc_when_no_start_dates(engine):
         "PDQC": _iso(9),
     })
 
-    assert engine.determine_total_age(row) == 9
+    assert engine.determine_total_age(row) == _age(9)
 
 
 def test_total_age_falls_back_to_prod_order_release_last(engine):
@@ -114,7 +119,7 @@ def test_total_age_falls_back_to_prod_order_release_last(engine):
         "Prod Order Release": _iso(14),
     })
 
-    assert engine.determine_total_age(row) == 14
+    assert engine.determine_total_age(row) == _age(14)
 
 
 def test_total_age_negative_returns_zero(engine):
@@ -148,7 +153,7 @@ def test_total_age_packed_spool_uses_packed_date_not_today(engine):
         "Packing": _iso(10),
     })
 
-    assert engine.determine_total_age(row) == 30
+    assert engine.determine_total_age(row) == _age(40, 10)
 
 
 # -----------------------------------------------------
@@ -163,7 +168,7 @@ def test_stage_age_first_stage_planned_uses_planned_start(engine):
         "Planned Start": _iso(4),
     })
 
-    assert engine.determine_stage_age(row) == 4
+    assert engine.determine_stage_age(row) == _age(4)
 
 
 def test_stage_age_first_stage_unplanned_no_anchor_returns_zero(engine):
@@ -179,16 +184,16 @@ def test_stage_age_first_stage_unplanned_no_anchor_returns_zero(engine):
 def test_stage_age_uses_previous_stage_date(engine):
     """
     Current Stage = PDQC means Welding is done and PDQC is pending.
-    Stage Age should count from the Welding date.
+    Stage Age should count from the Welding Finish date (the Welding stage's date field in config/stages.json).
     """
 
     row = _row(**{
         "Current Stage": "PDQC",
         "First Fit-Up": _iso(20),
-        "First Welding": _iso(15),
+        "Welding Finish": _iso(15),
     })
 
-    assert engine.determine_stage_age(row) == 15
+    assert engine.determine_stage_age(row) == _age(15)
 
 
 def test_stage_age_zero_when_completed_even_if_dispatch_pending(engine):
@@ -245,8 +250,8 @@ def test_apply_adds_total_age_and_stage_age(engine):
     assert "Total Age" in result.columns
     assert "Stage Age" in result.columns
 
-    assert result.loc[0, "Total Age"] == 6
-    assert result.loc[0, "Stage Age"] == 6
+    assert result.loc[0, "Total Age"] == _age(6)
+    assert result.loc[0, "Stage Age"] == _age(6)
 
-    assert result.loc[1, "Total Age"] == 40
+    assert result.loc[1, "Total Age"] == _age(40)
     assert result.loc[1, "Stage Age"] == 0

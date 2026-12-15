@@ -4,7 +4,7 @@ tests/test_production_classify.py
 Covers the two riskiest, most-easily-miscoded rules in the
 Production dashboard: which of the 5 categories a spool falls into
 (src/production/classify.py) and which of the 5 Welding Finish
-rules applies (src/production/welding_finish.py). Both were
+rules applies (src/welding_finish.py, shared by every dashboard). Both were
 confirmed against real DPR/Weekly Planning/Line History data with
 the project owner - see docs/production_dashboard.md.
 """
@@ -14,7 +14,7 @@ from datetime import date
 import pandas as pd
 
 from production.classify import classify_category
-from production.welding_finish import (
+from welding_finish import (
     LineHistoryInfo,
     build_line_history_lookup,
     build_welding_db_lookup,

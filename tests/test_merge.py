@@ -168,7 +168,7 @@ def test_summarize_line_history_none_returns_empty(engine):
     assert list(result.columns) == [
         "Composite Key",
         "Line History Stage",
-        "LH Fit-Up Age",
+        "LH Fit-Up Last Date",
         "LH Welding Age",
         "LH Last Welding FRun Date",
     ]
@@ -191,7 +191,8 @@ def test_summarize_line_history_ignores_blank_joint_no(engine):
     assert result.empty
 
 
-def test_summarize_line_history_fitup_when_any_ag_blank(engine):
+def test_summarize_line_history_partial_when_some_joints_fitted_and_some_not(engine):
+    """Some joints fitted up, some not: the mix is the "Partial Fit-Up/Welding" band (2026-08-10), not plain Fit-Up."""
 
     dataframe = pd.DataFrame([
         _joint_row(**{"Joint No": "SW-1", "Weld FitUp Date": pd.Timestamp("2026-01-05")}),
@@ -201,7 +202,7 @@ def test_summarize_line_history_fitup_when_any_ag_blank(engine):
     result = engine.summarize_line_history(dataframe)
     row = result.set_index("Composite Key").loc["P001|D001|S001"]
 
-    assert row["Line History Stage"] == "Fit-Up"
+    assert row["Line History Stage"] == "Partial Fit-Up/Welding"
 
 
 def test_summarize_line_history_welding_when_ag_filled_al_blank(engine):

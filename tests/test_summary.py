@@ -3,11 +3,18 @@ Unit tests for summary.py
 """
 
 import json
+from datetime import date
 
 import pandas as pd
 import pytest
 
 from summary import SummaryEngine
+from utils import working_day_variance
+
+
+def _wd(start: str, end: str) -> int:
+    """Ages and variances count WORKING days (no Saturdays, Sundays or config/holidays.json dates - utils.working_day_variance)."""
+    return working_day_variance(date.fromisoformat(start), date.fromisoformat(end))
 
 
 @pytest.fixture
@@ -94,7 +101,7 @@ def test_planning_variance_uses_first_activity_date(engine):
 
     row = pd.Series(_row())
 
-    assert engine.determine_planning_variance(row) == 4  # Jan 5 - Jan 1
+    assert engine.determine_planning_variance(row) == _wd("2026-01-01", "2026-01-05")
 
 
 def test_planning_variance_falls_back_to_pdqc(engine):
@@ -107,7 +114,7 @@ def test_planning_variance_falls_back_to_pdqc(engine):
         "PDQC": "2026-01-12",
     }))
 
-    assert engine.determine_planning_variance(row) == 11  # Jan 12 - Jan 1
+    assert engine.determine_planning_variance(row) == _wd("2026-01-01", "2026-01-12")
 
 
 def test_planning_variance_falls_back_to_today(engine, monkeypatch):
@@ -124,7 +131,7 @@ def test_planning_variance_falls_back_to_today(engine, monkeypatch):
         "PDQC": None,
     }))
 
-    assert engine.determine_planning_variance(row) == 9  # Jan 10 - Jan 1
+    assert engine.determine_planning_variance(row) == _wd("2026-01-01", "2026-01-10")
 
 
 def test_planning_variance_none_when_no_start_date(engine):
@@ -343,15 +350,15 @@ def _ageing_row(**overrides):
 
 
 def test_stage_ageing_summary_fitup_uses_planned_start(engine):
-    """With no Line History data, Fit-Up Age falls back to First
-    Fit-Up - Planned Start (not a gap to the next stage)."""
+    """With no Line History data and a PDQC date, Fit-Up Age is PDQC -
+    Planned Start (line_history_ageing.fitup_age, rule 3), not a gap to the next stage."""
 
     dataframe = pd.DataFrame([_ageing_row()])
 
     records = engine.generate_stage_ageing_summary(dataframe)
     fitup = next(r for r in records if r["Stage"] == "Fit-Up")
 
-    assert fitup["average_days"] == 3.0
+    assert fitup["average_days"] == float(_wd("2025-12-29", "2026-01-06"))
 
 
 def test_stage_ageing_summary_computes_average_dwell_time(engine):
@@ -360,11 +367,11 @@ def test_stage_ageing_summary_computes_average_dwell_time(engine):
     no Line History data for the spool."""
 
     dataframe = pd.DataFrame([
-        _ageing_row(),  # 3 days in Welding
+        _ageing_row(),  # Jan 1 -> Jan 4 in Welding
         _ageing_row(**{
             "Spool No": "S002",
             "First Fit-Up": "2026-01-01",
-            "First Welding": "2026-01-08",  # 7 days in Welding
+            "First Welding": "2026-01-08",  # Jan 1 -> Jan 8 in Welding
         }),
     ])
 
@@ -375,18 +382,18 @@ def test_stage_ageing_summary_computes_average_dwell_time(engine):
 
     assert welding["Project Code"] == "P001"
     assert welding["spool_count"] == 2
-    assert welding["average_days"] == 5.0  # (3 + 7) / 2
+    assert welding["average_days"] == (_wd("2026-01-01", "2026-01-04") + _wd("2026-01-01", "2026-01-08")) / 2
 
 
 def test_stage_ageing_summary_buckets_dwell_time(engine):
     """Dwell times should land in the correct AGEING_BUCKETS bracket."""
 
     dataframe = pd.DataFrame([
-        _ageing_row(),  # 3 days -> "0-7d"
+        _ageing_row(),  # a few working days -> "0-7d"
         _ageing_row(**{
             "Spool No": "S002",
             "First Fit-Up": "2026-01-01",
-            "First Welding": "2026-01-20",  # 19 days -> "15-30d"
+            "First Welding": "2026-02-02",  # about 3 working weeks -> "15-30d"
         }),
     ])
 
@@ -458,8 +465,8 @@ def test_stage_ageing_summary_pdqc_uses_total_age_anchor_fallback(engine):
     records = engine.generate_stage_ageing_summary(dataframe)
     pdqc = next(r for r in records if r["Stage"] == "PDQC")
 
-    # PDQC (2026-01-06) - Planned Start (2025-12-29) = 8 days
-    assert pdqc["average_days"] == 8.0
+    # PDQC (2026-01-06) - Planned Start (2025-12-29), in working days
+    assert pdqc["average_days"] == float(_wd("2025-12-29", "2026-01-06"))
 
 
 def test_stage_ageing_summary_uses_line_history_ages(engine):
@@ -469,7 +476,7 @@ def test_stage_ageing_summary_uses_line_history_ages(engine):
 
     dataframe = pd.DataFrame([
         _ageing_row(**{
-            "LH Fit-Up Age": 15,
+            "LH Fit-Up Last Date": "2026-01-02",
             "LH Welding Age": 4.5,
             "LH Last Welding FRun Date": "2026-01-02",
         }),
@@ -478,10 +485,11 @@ def test_stage_ageing_summary_uses_line_history_ages(engine):
     records = engine.generate_stage_ageing_summary(dataframe)
     by_stage = {r["Stage"]: r for r in records}
 
-    assert by_stage["Fit-Up"]["average_days"] == 15.0
+    # Fit-Up: LH Fit-Up Last Date (2026-01-02) - Planned Start (2025-12-29)
+    assert by_stage["Fit-Up"]["average_days"] == float(_wd("2025-12-29", "2026-01-02"))
     assert by_stage["Welding"]["average_days"] == 4.5  # not rounded to 4
-    # PDQC (2026-01-06) - LH Last Welding FRun Date (2026-01-02) = 4
-    assert by_stage["PDQC"]["average_days"] == 4.0
+    # PDQC (2026-01-06) - LH Last Welding FRun Date (2026-01-02)
+    assert by_stage["PDQC"]["average_days"] == float(_wd("2026-01-02", "2026-01-06"))
 
 
 def test_stage_ageing_summary_excludes_dispatch_stage(engine):
