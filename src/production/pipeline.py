@@ -206,7 +206,7 @@ def run(
         "group_performance": build_group_performance(
             records,
             build_group_output(
-                sources.master_planning, sources.fitup_db, sources.welding_db,
+                sources.fitup_db, sources.welding_db,
                 fields["welding_db_activity_date_field"], records,
             ),
         ),

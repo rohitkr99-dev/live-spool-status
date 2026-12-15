@@ -127,6 +127,10 @@ class SpoolRecord:
     week_planned: str = ""
     fitup_done_db: float = 0.0
     weld_done_db: float = 0.0   # same, from the Welding DB sheet (group performance, 2026-12-14)
+    # Planned = in the Weekly Master Planning Sheet or in the SIOP Planned Spools workbook (the person's rule, 2026-12-15). A released spool in
+    # neither is not planned yet and its release means nothing; plan_source says which file gave the group / weeks ("weekly" or "siop").
+    not_planned: bool = False
+    plan_source: str = ""
 
 
 def build_fitup_done_lookup(fitup_db_df) -> dict[str, float]:
@@ -184,6 +188,7 @@ def build_spool_records(
     group_lookup: dict[str, str] = {}
     initial_week_lookup: dict[str, str] = {}
     week_planned_lookup: dict[str, str] = {}
+    plan_source_lookup: dict[str, str] = {}
     reference_today = today()
     for row_dict in master_planning_df.to_dict(orient="records"):
         ck = create_composite_key(
@@ -197,6 +202,7 @@ def build_spool_records(
             planned_start_source[ck] = "weekly"
 
         group_lookup[ck] = str(row_dict.get("Group") or "").strip()
+        plan_source_lookup[ck] = "weekly"
         initial_week_lookup[ck] = str(row_dict.get("Initial Week Planned") or "").strip()
         week_planned_lookup[ck] = str(row_dict.get("Week") or "").strip()
 
@@ -218,6 +224,11 @@ def build_spool_records(
                 row_dict.get("Drawing No"),
                 row_dict.get("Spool No"),
             )
+            if ck not in plan_source_lookup:
+                # in the SIOP file only: its own Group and SIOP Week stand in for the Weekly sheet's (Weekly always wins)
+                plan_source_lookup[ck] = "siop"
+                group_lookup[ck] = str(row_dict.get("Group") or "").strip()
+                initial_week_lookup[ck] = week_planned_lookup[ck] = str(row_dict.get("SIOP Week") or "").strip()
             if ck in planned_start_lookup:
                 continue
             siop_start = parse_date(row_dict.get(fields["siop_planned_start_field"]))
@@ -296,6 +307,8 @@ def build_spool_records(
             week_planned=week_planned_lookup.get(ck, ""),
             fitup_done_db=(fitup_done_lookup or {}).get(ck, 0.0),
             weld_done_db=(weld_done_lookup or {}).get(ck, 0.0),
+            not_planned=ck not in plan_source_lookup,
+            plan_source=plan_source_lookup.get(ck, ""),
         )
 
         record.currently_on_hold = hold_ledger.is_currently_on_hold(hold_store, ck)

@@ -257,10 +257,12 @@ def build_kpis(records: list[SpoolRecord], excluded_not_released: int = 0) -> di
     with_anchor = [r for r in records if r.planned_start is not None]
     # "Fabrication In Progress / Not Started" cards (2026-12-01, per the person): welding not finished,
     # split by whether any fit-up or welding is recorded. Loose spools have no joints, so are left out.
-    unfinished = [
+    # Spools in neither the Weekly sheet nor the SIOP file are not planned yet (2026-12-15, the person): left out of both cards, counted on their own.
+    unfinished_all = [
         r for r in records
         if r.welding_status in ("in_progress", "not_started") and r.category_key != "loose"
     ]
+    unfinished = [r for r in unfinished_all if not r.not_planned]
     not_started = [r for r in unfinished if not r.work_started]
     current_week = fiscal_week_info(today())["week_number"]
     return {
@@ -276,6 +278,7 @@ def build_kpis(records: list[SpoolRecord], excluded_not_released: int = 0) -> di
         "welding_in_progress": len(unfinished) - len(not_started),
         "welding_not_started": len(not_started),
         "welding_planned_later": sum(1 for r in not_started if _planned_later(r, current_week)),
+        "welding_not_planned": len(unfinished_all) - len(unfinished),
         **_loose_counts(records),
     }
 
@@ -321,23 +324,24 @@ def _is_cancelled(row: dict) -> bool:
 def build_group_performance(records: list[SpoolRecord], output: list[dict[str, Any]]) -> dict[str, Any]:
     """
     Group performance (requested 2026-12-14). One row per released, non-loose spool that is in the Weekly workbook's Master
-    Planning Sheet, so it has a Group and an Initial Week Planned; the page adds the rows up for the week range / project picked.
+    Planning Sheet, so it has a Group and an Initial Week Planned (or, failing that, is in the SIOP Planned Spools workbook, which then gives both); the page adds the rows up for the week range / project picked.
     Everything is credited to the spool's CURRENT Group (the Weekly sheet's "Group" column) - groups are sometimes changed internally and
     the history of those changes is not available yet.
     g = group, iw / w = Initial / current week, db = Inch Dia, fu / wd = Fit-Up / Welding DB done (capped at db),
     st = 0 not started, 1 started, 2 welding finished, fw = fiscal week welding finished (0 = before this fiscal year, null = not finished).
-    not_in_weekly = released spools that are not in the Weekly workbook, so they have no group and are left out.
+    not_planned = unfinished spools in neither the Weekly workbook nor the SIOP file (no group, left out); from_siop = counted spools whose group and week come from the SIOP file.
     output = build_group_output() rows, work done per calendar (fiscal) week.
     """
     fy_start = week_number_to_start_date(1)
     rows = []
-    not_in_weekly = 0
+    not_planned = from_siop = 0
     for r in records:
         if r.category_key == "loose":
             continue
         if not r.group:
-            not_in_weekly += 1
+            not_planned += not r.welding_status.startswith("finished")
             continue
+        from_siop += r.plan_source == "siop"
         total = r.inch_dia or 0.0
         finish = r.stage_dates.get("welding_finish")
         finished = r.welding_status.startswith("finished")
@@ -358,22 +362,20 @@ def build_group_performance(records: list[SpoolRecord], output: list[dict[str, A
         })
     return {
         "current_week": fiscal_week_info(today())["week_number"],
-        "not_in_weekly": not_in_weekly,
+        "not_planned": not_planned,
+        "from_siop": from_siop,
         "spools": rows,
         "output": output,
     }
 
 
-def build_group_output(master_df, fitup_df, welding_df, date_field: str, records: list[SpoolRecord]) -> list[dict[str, Any]]:
+def build_group_output(fitup_df, welding_df, date_field: str, records: list[SpoolRecord]) -> list[dict[str, Any]]:
     """
     Fit-Up and Welding DB (Inch Dia) done in each fiscal week of this fiscal year, by group and project - the group is the spool's
-    current Group in the Master Planning Sheet; joints of spools that are not in that sheet go under g = "". Cancelled joints are skipped.
+    current group (Weekly sheet, else the SIOP file); joints of spools with no plan go under g = "". Cancelled joints are skipped.
     """
     fy_start = week_number_to_start_date(1)
-    group_of = {
-        create_composite_key(r.get("Project Code"), r.get("Drawing No"), r.get("Spool No")): str(r.get("Group") or "").strip()
-        for r in master_df.to_dict(orient="records")
-    }
+    group_of = {r.composite_key: r.group for r in records}
     names = {r.project_code: r.project_name for r in records}
     totals: dict[tuple[str, str, int], list[float]] = {}
     for slot, df in enumerate((fitup_df, welding_df)):

@@ -266,8 +266,8 @@ const GroupPerformance = {
     this.renderDrill(rows);
 
     const noteKey = plan ? "production.gp.notePlan" : "production.gp.noteOutput";
-    const extra = this.data.not_in_weekly
-      ? ` ${this.num(this.data.not_in_weekly)} ${this.t("production.gp.notInWeeklyNote")}` : "";
+    const extra = (this.data.not_planned ? ` ${this.num(this.data.not_planned)} ${this.t("production.gp.notPlannedNote")}` : "")
+      + (this.data.from_siop ? ` ${this.num(this.data.from_siop)} ${this.t("production.gp.fromSiopNote")}` : "");
     this.el("gp-note").textContent = this.t(noteKey).replaceAll("{week}", this.data.current_week) + extra;
     this.el("gp-export-btn").disabled = !rows.length;
   },

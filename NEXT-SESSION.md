@@ -9,13 +9,13 @@ I'm continuing work on my `rohitkr99-dev/live-spool-status` repo (the DEE Piping
 ## Production: Group Performance section (2026-12-15) - PR OPEN, not merged
 New section after Fit-Up Balance on the Production page (see CHANGELOG 2026-12-15 for definitions): plan view (on time / late / overdue per group, by Initial Week Planned) and weekly output view
 (Fit-Up / Welding DB per week, 4-week average, trend, weeks to clear), week range + project filter, drill-down, Excel export. Everything is credited to the spool's CURRENT group; the person is still getting
-the history of internal group changes from production, so the next step after merge + sync is to ask whether they have it and, if so, add a group-change view. Pipeline change: merge only on the person's go-ahead, then run the
+the history of internal group changes from production, so the next step after merge + sync is to ask whether they have it and, if so, add a group-change view. RULE (2026-12-15): planned = in the Weekly file OR the month's SIOP Planned Spools file; spools in neither are "not planned yet" (40 on 14-Dec data) and are hidden from the Fit-Up table by default, from Group Performance and from the Fabrication cards (shown as a count). SIOP-only spools take the SIOP Group / SIOP Week. Open question for the person: `siop_planned_start_field` in config/production_rules.json says "Start Date" but the file's column is "SIOP Planned Start", so the SIOP Planned Start fallback fills nothing - fix? Pipeline change: merge only on the person's go-ahead, then run the
 Drive sync and open the live page (login needed) to check it shows data. Thai wording is a suggestion. Group names that differ only in spelling in the Weekly file (DP02/DP2, NP10/NPA10, DEE DT/DEE-DT, DEE RK/DEE-RK, SBS 6/SBS6, SBS 1/SBS1)
 are shown as written - tell the owners, do not add a workaround. 35 tests fail on main already (test_ageing, test_summary, test_rework_pdqc_rule, ...) and tests/test_production_classify.py cannot be imported - not caused by this work.
 
 ## Production: Fit-Up Balance DB by Group (2026-12-14) - LIVE (PR 35 merged, db00b93; synced; live page checked: 281 spools / 4,170 DB, 21 groups)
 Fit-Up DB still to do per group, week range on Initial Week Planned (or Current Week), project filter, week-by-week columns, hold / not-in-Weekly tick boxes, drill-down, Excel export. The 72 spools (1,545 DB) once labelled "No group" are
-released spools that are not in the Weekly Production file at all (all Weekly rows have a group) - now labelled "Not in Weekly file". Ask whether the Thai wording is right.
+released spools that are not in the Weekly Production file at all (all Weekly rows have a group); PR 36 splits them: 32 are in the SIOP file (planned), 40 are "not planned yet". Ask whether the Thai wording is right.
 
 ## Work Queues Excel formatted report (2026-12-10) - LIVE (PR 34 merged, 154b960; Deploy green; live files checked)
 Summary sheet + formatted department sheets (writer: js/mom-xlsx.js, shared with SIOP minutes - keep both working). Checked by running the real code on the published

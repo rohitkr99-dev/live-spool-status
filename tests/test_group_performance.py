@@ -3,9 +3,9 @@ from datetime import timedelta
 
 import pandas as pd
 
-from production.summary import build_group_output, build_group_performance
+from production.summary import build_group_output, build_group_performance, build_kpis
 from test_loose_spools import _record
-from utils import week_number_to_start_date
+from utils import create_composite_key, week_number_to_start_date
 
 
 def _spool(group="DP1", inch=10, fu=4, wd=2, initial="Week 36", week="Week 38", status="in_progress", category="sb", started=True, finish=None):
@@ -18,7 +18,14 @@ def _spool(group="DP1", inch=10, fu=4, wd=2, initial="Week 36", week="Week 38", 
 
 def test_only_grouped_non_loose_spools_are_listed_and_the_rest_are_counted():
     out = build_group_performance([_spool(), _spool(group=""), _spool(category="loose")], [])
-    assert len(out["spools"]) == 1 and out["not_in_weekly"] == 1
+    assert len(out["spools"]) == 1 and out["not_planned"] == 1
+
+
+def test_not_planned_counts_only_unfinished_spools_and_siop_spools_are_counted():
+    siop = _spool(group="DP5")
+    siop.plan_source = "siop"
+    out = build_group_performance([siop, _spool(group=""), _spool(group="", status="finished_frun")], [])
+    assert (len(out["spools"]), out["not_planned"], out["from_siop"]) == (1, 1, 1)
 
 
 def test_status_finish_week_and_capped_done():
@@ -36,10 +43,18 @@ def test_status_finish_week_and_capped_done():
 
 def test_weekly_output_is_credited_to_the_current_group_and_skips_cancelled_and_old_dates():
     day = week_number_to_start_date(7) + timedelta(days=1)
-    master = pd.DataFrame([{"Project Code": "P", "Drawing No": "D", "Spool No": "S1", "Group": "DP3"}])
+    record = _spool(group="DP3")
+    record.composite_key = create_composite_key("P", "D", "S1")
     joint = lambda spool, inch, cancelled="No", when=day: {
         "Project Code": "P", "Drawing No": "D", "Spool No": spool, "Inch Dia": inch, "Cancelled": cancelled, "Activity Date": when}
     fitup = pd.DataFrame([joint("S1", 3.0), joint("S1", 2.0), joint("S1", 9.0, "Yes"), joint("S1", 5.0, when=week_number_to_start_date(1) - timedelta(days=9)), joint("S9", 1.5)])
     welding = pd.DataFrame([joint("S1", 4.0)])
-    out = build_group_output(master, fitup, welding, "Activity Date", [])
+    out = build_group_output(fitup, welding, "Activity Date", [record])
     assert {(o["g"], o["wk"]): (o["fu"], o["wd"]) for o in out} == {("DP3", 7): (5.0, 4.0), ("", 7): (1.5, 0.0)}
+
+
+def test_cards_leave_out_spools_that_are_not_planned_yet():
+    planned, unplanned = _spool(status="not_started", started=False), _spool(status="in_progress", started=True)
+    unplanned.not_planned = True
+    kpis = build_kpis([planned, unplanned])
+    assert (kpis["welding_not_started"], kpis["welding_in_progress"], kpis["welding_not_planned"]) == (1, 0, 1)
