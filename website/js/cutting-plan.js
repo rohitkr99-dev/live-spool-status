@@ -594,6 +594,20 @@
     var l = spoolsOf(r); if (!l.length) return '';
     return '<br><small class="cp-note">Spool: ' + l.slice(0, 4).map(esc).join(', ') + (l.length > 4 ? ' +' + (l.length - 4) + ' more' : '') + '</small>';
   }
+  function renameBtn(i) { return '<button class="btn btn--ghost" data-n="' + i + '" type="button" title="Change the number of this plan saved in Drive (cutting and beveling ticks stay)">Rename</button> '; }
+  /* Rename a plan saved to Drive (a wrong number typed). Open to everyone with cutting access; the script moves ticks, pipe history and inventory to the new number. */
+  function renamePlan(r, btn) {
+    var nn = (prompt('New number for plan ' + r.planNo + ':', r.planNo) || '').trim();
+    if (!nn || nn === r.planNo) return;
+    if (!confirm('Rename plan ' + r.planNo + '\nto ' + nn + '?\n\nCutting and beveling ticks stay. The PDF and Excel already in Drive keep the old number in their file name - download the plan again to get the new one.')) return;
+    btn.disabled = true;
+    api('renamePlan', { planNo: r.planNo, newPlanNo: nn }).then(function (y) {
+      var k = String(r.planNo).toLowerCase();
+      saveRecs(loadRecs().map(function (z) { if (String(z.planNo).toLowerCase() === k) z.planNo = y.planNo; return z; }));        // this browser's own copy
+      toast(true, 'Plan ' + r.planNo + ' is now ' + y.planNo + '.');
+      renderRecs(); loadDrivePlans();
+    }).catch(function (e) { toast(false, 'NOT renamed: ' + e.message); }).then(function () { btn.disabled = false; });
+  }
   function cancelBtn(i) { return isAdmin ? '<button class="btn btn--ghost" data-x="' + i + '" type="button" title="Admin only: cancel this plan in Drive">Cancel plan</button> ' : ''; }
   /* Admin only: cancel a plan saved to Drive. A check first (nothing changes), then a confirmation and a reason; the script does the work and
      refuses while any piece is cut / bevelled or released. */
@@ -626,10 +640,10 @@
     $('recTbl').innerHTML = rows.length ? '<tr><th>Project Code</th><th>Plan No.</th><th>Date</th><th class="n">Pipes</th><th class="n">Planned</th><th class="n">MNA</th><th>Drive</th><th></th></tr>' + rows.map(function (r) {
       var i = recs.indexOf(r);
       if (r.fromDrive) return '<tr><td>' + esc(r.project) + '</td><td>' + esc(r.planNo) + spoolNote(r) + '</td><td>' + esc(D.dmy(r.date)) + '</td><td class="n">' + r.pipes + '</td><td class="n">' + r.pieces + '</td><td class="n">-</td><td><span class="cp-ok">Saved ' + esc(r.createdAt ? D.fromMs(r.createdAt) : '') + '</span> <small class="cp-note">by ' + esc(String(r.savedBy || '').split('@')[0]) + '</small></td><td>' +
-        '<button class="btn btn--ghost" data-v="' + i + '" type="button">View</button> ' + cancelBtn(i) + '<small class="cp-note">from Drive</small></td></tr>';
+        '<button class="btn btn--ghost" data-v="' + i + '" type="button">View</button> ' + renameBtn(i) + cancelBtn(i) + '<small class="cp-note">from Drive</small></td></tr>';
       var blk = undoBlock(r, local);
       return '<tr><td>' + esc(r.project) + '</td><td>' + esc(r.planNo) + spoolNote(r) + '</td><td>' + esc(D.dmy(r.date)) + '</td><td class="n">' + r.bars.length + '</td><td class="n">' + r.summary.placed + '</td><td class="n">' + r.summary.unplaced + '</td><td>' + (cancelledInDrive(r) ? '<span class="cp-warn">Cancelled in Drive</span>' : r.driveSavedAt ? '<span class="cp-ok">Saved ' + esc(D.fromMs(r.driveSavedAt)) + '</span>' : '<span class="cp-note">Not saved</span>') + '</td><td>' +
-        '<button class="btn btn--ghost" data-v="' + i + '" type="button">View</button> ' + (DRIVE_URL && !cancelledInDrive(r) ? '<button class="btn btn--ghost" data-d="' + i + '" type="button">' + (r.driveSavedAt ? 'Save again' : 'Save to Drive') + '</button> ' : '') + (r.driveSavedAt && !cancelledInDrive(r) ? cancelBtn(i) : '') + '<button class="btn btn--ghost" data-u="' + i + '" type="button"' + (blk ? ' disabled title="' + esc(blk) + '"' : '') + '>Undo</button> <small class="cp-warn">' + esc(blk) + '</small></td></tr>';
+        '<button class="btn btn--ghost" data-v="' + i + '" type="button">View</button> ' + (DRIVE_URL && !cancelledInDrive(r) ? '<button class="btn btn--ghost" data-d="' + i + '" type="button">' + (r.driveSavedAt ? 'Save again' : 'Save to Drive') + '</button> ' : '') + (r.driveSavedAt && !cancelledInDrive(r) ? renameBtn(i) + cancelBtn(i) : '') + '<button class="btn btn--ghost" data-u="' + i + '" type="button"' + (blk ? ' disabled title="' + esc(blk) + '"' : '') + '>Undo</button> <small class="cp-warn">' + esc(blk) + '</small></td></tr>';
     }).join('') : '';
     Array.prototype.forEach.call($('recTbl').querySelectorAll('[data-v]'), function (b) { b.onclick = function () {
         var r = recs[b.dataset.v];
@@ -639,6 +653,7 @@
           .catch(function (e) { toast(false, 'Could not open the plan from Drive: ' + e.message); }).then(function () { b.disabled = false; });
       }; });
     Array.prototype.forEach.call($('recTbl').querySelectorAll('[data-d]'), function (b) { b.onclick = function () { saveToDrive(recs[b.dataset.d], b); }; });
+    Array.prototype.forEach.call($('recTbl').querySelectorAll('[data-n]'), function (b) { b.onclick = function () { renamePlan(recs[b.dataset.n], b); }; });
     Array.prototype.forEach.call($('recTbl').querySelectorAll('[data-x]'), function (b) { b.onclick = function () { cancelPlan(recs[b.dataset.x], b); }; });
     Array.prototype.forEach.call($('recTbl').querySelectorAll('[data-u]'), function (b) {
       b.onclick = function () {
