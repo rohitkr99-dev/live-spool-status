@@ -29,7 +29,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;700;800;900&family=Manrope:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 
 <link rel="stylesheet" href="css/styles.css?v=20260921">
-<link rel="stylesheet" href="css/production.css?v=20261214">
+<link rel="stylesheet" href="css/production.css?v=20261214b">
 <link rel="stylesheet" href="css/studio.css?v=20261019">
 </head>
 <body>
@@ -123,7 +123,7 @@
       <div class="kpi-card" data-kpi="welding-not-started">
         <span class="kpi-card__label" data-i18n="production.kpiWeldingNotStarted">Fabrication Not Started</span>
         <span class="kpi-card__value" id="kpi-welding-not-started">—</span>
-        <span class="kpi-card__sub"><span id="kpi-welding-later">—</span> <span data-i18n="production.kpiFabLater">planned for later weeks</span></span>
+        <span class="kpi-card__sub"><span id="kpi-welding-later">—</span> <span data-i18n="production.kpiFabLater">planned for later weeks</span> · <span id="kpi-welding-unplanned">—</span> <span data-i18n="production.kpiFabUnplanned">not planned yet (not counted)</span></span>
       </div>
       <div class="kpi-card kpi-card--loose" data-kpi="loose">
         <span class="kpi-card__label"><span data-i18n="production.kpiLoose">Loose spools (no joints)</span> - <span id="kpi-loose-total">—</span> <span data-i18n="production.kpiLooseReleased">released</span></span>
@@ -303,6 +303,87 @@
                 <th class="num" data-i18n="production.fitup.totalDb">Total DB</th><th class="num" data-i18n="production.fitup.doneDb">Fit-Up done</th><th class="num" data-i18n="production.fitup.balanceDb">Balance DB</th><th></th>
               </tr></thead>
               <tbody id="fitup-drill-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ============ GROUP PERFORMANCE ============ -->
+    <section id="gp-section" class="fitup-balance gp" aria-label="Group performance" hidden>
+
+      <section class="charts-grid__head">
+        <h3 data-i18n="production.gp.title">Group Performance</h3>
+        <span class="chart-card__hint" data-i18n="production.gp.hint">How each group is doing against its plan. Spools are grouped by Initial Week Planned and credited to their current group. A spool is due once its Initial Week has ended: on time if welding finished by the end of that week, late if it finished after, overdue if it is still not finished. Click a group in the plan view to see its spools.</span>
+      </section>
+
+      <p id="gp-waiting" class="chart-card__hint" hidden data-i18n="production.gp.waiting">Group performance data will appear after the next data refresh.</p>
+
+      <div id="gp-body" class="chart-card chart-card--full">
+        <div class="fitup-controls">
+          <div class="fitup-controls__group gp-tabs">
+            <button type="button" class="btn btn--ghost btn--tiny is-active" data-gp-view="plan" data-i18n="production.gp.viewPlan">Plan performance</button>
+            <button type="button" class="btn btn--ghost btn--tiny" data-gp-view="output" data-i18n="production.gp.viewOutput">Weekly output</button>
+          </div>
+          <div class="fitup-controls__group">
+            <label for="gp-from" data-i18n="production.fitup.from">From</label>
+            <select id="gp-from"></select>
+            <label for="gp-to" data-i18n="production.fitup.to">to</label>
+            <select id="gp-to"></select>
+            <button type="button" class="btn btn--ghost btn--tiny" data-gp-preset="lastWeek" data-i18n="production.fitup.presetLast">Up to last week</button>
+            <button type="button" class="btn btn--ghost btn--tiny" data-gp-preset="thisWeek" data-i18n="production.fitup.presetThis">Up to this week</button>
+            <button type="button" class="btn btn--ghost btn--tiny" data-gp-preset="all" data-i18n="production.fitup.presetAll">All weeks</button>
+          </div>
+          <div class="fitup-controls__group">
+            <label for="gp-project" data-i18n="common.project">Project</label>
+            <select id="gp-project"></select>
+          </div>
+          <div class="fitup-controls__group" id="gp-metric-wrap" hidden>
+            <label for="gp-metric" data-i18n="production.gp.metric">Output of</label>
+            <select id="gp-metric">
+              <option value="fu" data-i18n="production.gp.metricFu">Fit-Up DB</option>
+              <option value="wd" data-i18n="production.gp.metricWd">Welding DB</option>
+            </select>
+          </div>
+          <span class="fitup-controls__spacer"></span>
+          <button type="button" class="btn-export" id="gp-export-btn" data-i18n="common.exportToExcel">Export to Excel</button>
+        </div>
+
+        <div id="gp-cards" class="gp-cards"></div>
+        <p id="gp-highlights" class="gp-highlights"></p>
+
+        <p id="gp-empty" class="chart-card__hint" hidden data-i18n="production.gp.empty">No spools for this selection.</p>
+        <div class="table-scroll fitup-scroll">
+          <table id="gp-table" class="fitup-table gp-table">
+            <thead id="gp-head"></thead>
+            <tbody id="gp-body-rows"></tbody>
+            <tfoot id="gp-foot"></tfoot>
+          </table>
+        </div>
+        <p id="gp-note" class="chart-card__hint gp-note"></p>
+
+        <div id="gp-drill" class="fitup-drill" hidden>
+          <div class="fitup-drill__head">
+            <h4 id="gp-drill-title"></h4>
+            <span class="gp-tabs">
+              <button type="button" class="btn btn--ghost btn--tiny is-active" data-gp-drill-filter="all" data-i18n="production.gp.filterAll">All</button>
+              <button type="button" class="btn btn--ghost btn--tiny" data-gp-drill-filter="overdue" data-i18n="production.gp.resOverdue">Overdue</button>
+              <button type="button" class="btn btn--ghost btn--tiny" data-gp-drill-filter="late" data-i18n="production.gp.resLate">Late</button>
+              <button type="button" class="btn btn--ghost btn--tiny" data-gp-drill-filter="ontime" data-i18n="production.gp.resOnTime">On time</button>
+              <button type="button" class="btn btn--ghost btn--tiny" data-gp-drill-filter="notdue" data-i18n="production.gp.resNotDue">Not due yet</button>
+              <button type="button" class="btn btn--ghost btn--tiny" id="gp-drill-close" data-i18n="production.fitup.close">Close</button>
+            </span>
+          </div>
+          <div class="table-scroll fitup-scroll">
+            <table class="fitup-table fitup-table--drill">
+              <thead><tr>
+                <th data-i18n="common.project">Project</th><th data-i18n="production.fitup.drawingNo">Drawing No</th><th data-i18n="production.fitup.spoolNo">Spool No</th>
+                <th class="num" data-i18n="production.fitup.initialWeek">Initial Week</th><th class="num" data-i18n="production.fitup.currentWeek">Current Week</th>
+                <th class="num" data-i18n="production.fitup.totalDb">Total DB</th><th class="num" data-i18n="production.fitup.doneDb">Fit-Up done</th><th class="num" data-i18n="production.gp.weldDone">Welding done</th>
+                <th data-i18n="production.gp.status">Status</th><th class="num" data-i18n="production.gp.finishedWk">Finished wk</th><th data-i18n="production.gp.result">Result</th>
+              </tr></thead>
+              <tbody id="gp-drill-body"></tbody>
             </table>
           </div>
         </div>
@@ -543,7 +624,7 @@
      string any time these files change. -->
 
 <script src="js/user-menu.js?v=20260920b"></script>
-<script src="js/i18n.js?v=20261214"></script>
+<script src="js/i18n.js?v=20261214b"></script>
 
 <script src="vendor/chart.umd.min.js"></script>
 <script src="vendor/chartjs-plugin-datalabels.min.js"></script>
@@ -565,13 +646,14 @@
 </script>
 <script src="js/chartTheme.js?v=20260920b"></script>
 <script src="js/studio-theme.js?v=20261019"></script>
-<script src="js/production-data.js?v=20261214"></script>
+<script src="js/production-data.js?v=20261214b"></script>
 <script src="js/production-kpi.js?v=20261201b"></script>
 <script src="js/production-filters.js?v=20260731"></script>
 <script src="js/production-charts.js?v=20261008b"></script>
 <script src="js/production-table.js?v=20260921"></script>
 <script src="js/production-fitup-balance.js?v=20261214"></script>
-<script src="js/production-app.js?v=20261214"></script>
+<script src="js/production-group-performance.js?v=20261214b"></script>
+<script src="js/production-app.js?v=20261214b"></script>
 <script src="js/production-pdfExport.js?v=20260904"></script>
 
 </body>

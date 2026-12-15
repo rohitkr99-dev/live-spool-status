@@ -2703,3 +2703,24 @@ Export to Excel (group sheet + spool sheet). Tests: `tests/test_fitup_pendency.p
 columns, Thai, and the Excel sheets were exercised in the browser on the real December files (login bypassed in a throwaway copy). **Why not the Weekly sheet's own "Fit-Up bal. as on date":**
 it agrees with the Fit-Up DB sheet on all but 22 in-scope spools (about 215 DB lower overall) and is missing for spools not in the Weekly file; the sheet sum covers every spool.
 Thai wording is a suggestion, not confirmed by the shop floor. The new field appears on the live page after the first sync that runs the new code.
+
+### 2026-12-15 - Production page: Group Performance section (plan performance + weekly output) and "Not in Weekly file" wording
+
+The person asked for a group performance section with as wide a summary as possible. Groups are sometimes changed internally and the person is still getting that history from
+production, so everything is credited to the spool's **current** Group (Weekly Master Planning Sheet, column "Group") for now.
+**Pipeline:** `summary.py -> build_group_performance` / `build_group_output` add `group_performance` to the production bundle: one row per released, non-loose spool that is in the Weekly
+Master Planning Sheet (group, Initial / current week, Inch Dia, Fit-Up and Welding DB done capped at the spool's Inch Dia, status, fiscal week welding finished, hold; about 10,800 rows, about 2 MB
+before compression) plus Fit-Up / Welding DB done per fiscal week by group and project (this fiscal year only; cancelled joints skipped). `ageing.py` gained `weld_done_db` (the done lookup
+now serves both DB sheets). Tests: `tests/test_group_performance.py`.
+**Page:** new section after Fit-Up Balance (`js/production-group-performance.js`). Week range and project filter; summary tiles (groups, DB planned, Fit-Up / Welding % done, welding finished, on time %, finished late,
+overdue, re-planned later, not started / on hold, Fit-Up and Welding DB last week) and highlight line (best / lowest on time, most overdue, top output last week). **Plan view** per group: spools, DB, Fit-Up %, Welding %,
+finished, due, on time, late, overdue, on-time %, average weeks late, re-planned count and average weeks, not started, on hold; click a group for its spools with the result of each. **Weekly output view:** done in range, last week,
+4-week average, previous 4 weeks, trend, balance and weeks to clear, week-by-week heat map, Fit-Up or Welding DB. Excel export (3 sheets). Definitions: DUE = Initial Week has ended; ON TIME = welding finished by the end of the Initial Week;
+LATE = finished after; OVERDUE = due and not finished. Checked on the real December files against independent sums (DP4: 529 spools, 155 on time, 332 late, 42 overdue).
+**Planned = in the Weekly Master Planning Sheet or in the month's SIOP Planned Spools workbook (the person's rule, 2026-12-15).** A released spool in neither is *not planned yet* and its release
+means nothing. `ageing.py`: `SpoolRecord.not_planned` / `plan_source`; spools only in the SIOP file take its `Group` and `SIOP Week` (Weekly always wins). Of the 72 spools first shown as "No group", 32 are in the SIOP file (now
+counted, with their SIOP group / week); 40 (1,059 DB; 27 NE Taweelah, 11 VOGT Tallgrass 2, 2 VOGT Bison) are in neither: hidden by default in the Fit-Up table (tick box "Include spools not planned yet"), left out of Group Performance
+(counted in its note), and **left out of the Fabrication In Progress / Not Started cards** (on 14-Dec data 181 -> 180 and 762 -> 723), with a new "N not planned yet (not counted)" line on the Not Started card (`kpis.welding_not_planned`).
+Every one of the 11,525 Weekly rows has a Group, so "no group" was never a blank group.
+Not changed on purpose: group names that differ only in spelling in the Weekly file (DP02 / DP2, NP10 / NPA10, DEE DT / DEE-DT, DEE RK / DEE-RK, SBS 6 / SBS6, SBS 1 / SBS1) stay as written - the owners fix the sheet.
+**Found, not changed:** `config/production_rules.json -> welding_finish_fields.siop_planned_start_field` is "Start Date" but the SIOP workbook's column is "SIOP Planned Start", so the SIOP fallback for Planned Start has never filled any spool (`spools_planned_start_from_siop` is 0).

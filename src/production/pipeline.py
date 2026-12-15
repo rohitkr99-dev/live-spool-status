@@ -53,6 +53,8 @@ from production.summary import (
     build_category_meta,
     build_category_stages,
     build_fitup_pendency,
+    build_group_output,
+    build_group_performance,
     build_hold_by_project_stage,
     build_rework_by_project_stage,
     build_ideal_vs_actual,
@@ -131,6 +133,7 @@ def run(
     )
 
     fitup_done_lookup = build_fitup_done_lookup(sources.fitup_db)
+    weld_done_lookup = build_fitup_done_lookup(sources.welding_db)
 
     records, excluded_not_released = build_spool_records(
         sources.fabrication,
@@ -141,6 +144,7 @@ def run(
         siop_planned_df=sources.siop_planned,
         fitup_db_lookup=fitup_db_lookup,
         fitup_done_lookup=fitup_done_lookup,
+        weld_done_lookup=weld_done_lookup,
     )
 
     if not records:
@@ -199,6 +203,13 @@ def run(
             records, category_meta, rules.get("category_tracked_stages", {})
         ),
         "fitup_pendency": build_fitup_pendency(records),
+        "group_performance": build_group_performance(
+            records,
+            build_group_output(
+                sources.fitup_db, sources.welding_db,
+                fields["welding_db_activity_date_field"], records,
+            ),
+        ),
         "hold_by_project_stage": build_hold_by_project_stage(records, rules["stage_labels"]),
         "rework_by_project_stage": build_rework_by_project_stage(records, rules["stage_labels"]),
     }

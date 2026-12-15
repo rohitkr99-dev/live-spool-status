@@ -206,6 +206,7 @@ const ProductionData = {
     this.store.materialHandover = bundle.material_handover || null;
     this.store.backlog = bundle.backlog || null;
     this.store.fitupPendency = bundle.fitup_pendency || null;
+    this.store.groupPerformance = bundle.group_performance || null;
     this.store.holdByProjectStage = bundle.hold_by_project_stage || {};
     this.store.reworkByProjectStage = bundle.rework_by_project_stage || {};
 

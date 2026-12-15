@@ -21,6 +21,7 @@ const ProductionKPI = {
     this.setText("kpi-welding-progress", this.formatNumber(kpis.welding_in_progress));
     this.setText("kpi-welding-not-started", this.formatNumber(kpis.welding_not_started));
     this.setText("kpi-welding-later", this.formatNumber(kpis.welding_planned_later));
+    this.setText("kpi-welding-unplanned", kpis.welding_not_planned == null ? "—" : this.formatNumber(kpis.welding_not_planned));
     ["total", "awaiting-pdqc", "planned-later", "painting-to-packing", "packed"].forEach((part) => {
       const value = kpis["loose_" + part.replace(/-/g, "_")];
       this.setText("kpi-loose-" + part, value == null ? "—" : this.formatNumber(value));
