@@ -154,10 +154,13 @@
       var list = pcs[nk(drawing) + '|' + nk(spool)] || [];
       sp.hasPlan = list.length > 0;
       var pipeLines = lines.filter(function (l) { return l.pipe; }), got = {};
-      var take = function (l, exact) {
+      var bomCodes = {};
+      pipeLines.forEach(function (l) { bomCodes[nk(l.code)] = 1; });
+      // lastly (byLen): a piece whose item code is in no pipe line of this spool (the BOM code changed after the plan was saved) is matched by length alone
+      var take = function (l, exact, byLen) {
         var q = Number(l.qty), hit = null;
         list.forEach(function (x) {
-          if (x.used || x.code !== nk(l.code) || (exact && Math.abs(x.len - q) >= 0.5)) return;
+          if (x.used || (byLen ? bomCodes[x.code] || Math.abs(x.len - q) >= 0.5 : x.code !== nk(l.code) || (exact && Math.abs(x.len - q) >= 0.5))) return;
           if (!hit || (x.done && !hit.done)) hit = x;
         });
         if (hit) hit.used = true;
@@ -165,6 +168,7 @@
       };
       pipeLines.forEach(function (l) { var h = take(l, true); if (h) got[l.k] = h; });
       pipeLines.forEach(function (l) { if (!got[l.k]) { var h = take(l, false); if (h) got[l.k] = h; } });
+      pipeLines.forEach(function (l) { if (!got[l.k]) { var h = take(l, true, true); if (h) got[l.k] = h; } });
       pipeLines.forEach(function (l) { if (got[l.k]) hits[l.k] = got[l.k]; });
     });
     return { spools: out, hits: hits };

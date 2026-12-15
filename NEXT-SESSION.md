@@ -6,6 +6,8 @@ Paste this to start the next chat cold.
 
 I'm continuing work on my `rohitkr99-dev/live-spool-status` repo (the DEE Piping Systems spool tracker). Read `CHANGELOG.md` first — it has the project's full history and reasoning. This file is just the handoff for exactly where I left off.
 
+## Handover matches pipes by length when item codes differ (2026-12-15) - LIVE on the person's "make it live". Third pass in the pipe matching of website/js/material-handover.js: a planned piece whose item code is in no pipe line of the spool is matched by exact length (cache v=20261215). Cause: plan SIEMENS_196-327_WEEK-34 had Status item SP340610 (admin correction 18-11) while the BOM became SP340610S; Status rows 2531-2532 corrected to SP340610S in the Cutting master (History note added). Email 190 (NE_190-077_WEEK-38) showed correct data live, probably a stale export or page. Also 2026-12-15: plan NE_212-1612WEEK-38 cancelled by admin (wrong number; Undo in the browser does not remove a plan from Drive); a Rename-plan button was offered, not built.
+
 ## Production: Group Performance section (2026-12-15) - LIVE (PR 36 merged, d2ed417; synced and deployed; live page checked: 42 groups, 10,215 spools planned to Week 37, 40 not planned yet, 32 from SIOP; Not Started card 723)
 New section after Fit-Up Balance on the Production page (see CHANGELOG 2026-12-15 for definitions): plan view (on time / late / overdue per group, by Initial Week Planned) and weekly output view
 (Fit-Up / Welding DB per week, 4-week average, trend, weeks to clear), week range + project filter, drill-down, Excel export. Everything is credited to the spool's CURRENT group; the person is still getting
