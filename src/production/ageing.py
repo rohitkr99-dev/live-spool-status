@@ -126,10 +126,11 @@ class SpoolRecord:
     initial_week: str = ""
     week_planned: str = ""
     fitup_done_db: float = 0.0
+    weld_done_db: float = 0.0   # same, from the Welding DB sheet (group performance, 2026-12-14)
 
 
 def build_fitup_done_lookup(fitup_db_df) -> dict[str, float]:
-    """Composite Key -> Inch Dia summed over the spool's Fit-Up DB rows (one row per joint). Cancelled joints are skipped."""
+    """Composite Key -> Inch Dia summed over the spool's DB-sheet rows (one row per joint); works for the Fit-Up DB and the Welding DB sheet. Cancelled joints are skipped."""
     if fitup_db_df is None or fitup_db_df.empty:
         return {}
     done: dict[str, float] = {}
@@ -154,6 +155,7 @@ def build_spool_records(
     hold_tracking_path=hold_ledger.DEFAULT_HOLD_LEDGER_PATH,
     fitup_db_lookup=None,
     fitup_done_lookup=None,
+    weld_done_lookup=None,
 ) -> tuple[list[SpoolRecord], int]:
     """
     Returns (records, excluded_not_released_count). See Rule 0 in
@@ -293,6 +295,7 @@ def build_spool_records(
             initial_week=initial_week_lookup.get(ck, ""),
             week_planned=week_planned_lookup.get(ck, ""),
             fitup_done_db=(fitup_done_lookup or {}).get(ck, 0.0),
+            weld_done_db=(weld_done_lookup or {}).get(ck, 0.0),
         )
 
         record.currently_on_hold = hold_ledger.is_currently_on_hold(hold_store, ck)

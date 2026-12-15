@@ -13,7 +13,7 @@ from statistics import mean
 from typing import Any
 
 from production.ageing import SpoolRecord, TRACKED_STAGES
-from utils import fiscal_week_info, today
+from utils import create_composite_key, fiscal_week_info, parse_date, today, week_number_to_start_date
 
 
 def _round1(value: float | None) -> float | None:
@@ -312,6 +312,90 @@ def build_fitup_pendency(records: list[SpoolRecord]) -> dict[str, Any]:
             "hold": r.currently_on_hold,
         })
     return {"current_week": fiscal_week_info(today())["week_number"], "spools": rows}
+
+
+def _is_cancelled(row: dict) -> bool:
+    return str(row.get("Cancelled") or "").strip().lower() == "yes"
+
+
+def build_group_performance(records: list[SpoolRecord], output: list[dict[str, Any]]) -> dict[str, Any]:
+    """
+    Group performance (requested 2026-12-14). One row per released, non-loose spool that is in the Weekly workbook's Master
+    Planning Sheet, so it has a Group and an Initial Week Planned; the page adds the rows up for the week range / project picked.
+    Everything is credited to the spool's CURRENT Group (the Weekly sheet's "Group" column) - groups are sometimes changed internally and
+    the history of those changes is not available yet.
+    g = group, iw / w = Initial / current week, db = Inch Dia, fu / wd = Fit-Up / Welding DB done (capped at db),
+    st = 0 not started, 1 started, 2 welding finished, fw = fiscal week welding finished (0 = before this fiscal year, null = not finished).
+    not_in_weekly = released spools that are not in the Weekly workbook, so they have no group and are left out.
+    output = build_group_output() rows, work done per calendar (fiscal) week.
+    """
+    fy_start = week_number_to_start_date(1)
+    rows = []
+    not_in_weekly = 0
+    for r in records:
+        if r.category_key == "loose":
+            continue
+        if not r.group:
+            not_in_weekly += 1
+            continue
+        total = r.inch_dia or 0.0
+        finish = r.stage_dates.get("welding_finish")
+        finished = r.welding_status.startswith("finished")
+        rows.append({
+            "pc": r.project_code,
+            "pn": r.project_name,
+            "dr": r.drawing_no,
+            "sp": r.spool_no,
+            "g": r.group,
+            "iw": _week_number(r.initial_week),
+            "w": _week_number(r.week_planned),
+            "db": round(total, 2),
+            "fu": round(min(r.fitup_done_db, total), 2),
+            "wd": round(min(r.weld_done_db, total), 2),
+            "st": 2 if finished else (1 if r.work_started else 0),
+            "fw": (fiscal_week_info(finish)["week_number"] if finish >= fy_start else 0) if finished and finish else None,
+            "hold": r.currently_on_hold,
+        })
+    return {
+        "current_week": fiscal_week_info(today())["week_number"],
+        "not_in_weekly": not_in_weekly,
+        "spools": rows,
+        "output": output,
+    }
+
+
+def build_group_output(master_df, fitup_df, welding_df, date_field: str, records: list[SpoolRecord]) -> list[dict[str, Any]]:
+    """
+    Fit-Up and Welding DB (Inch Dia) done in each fiscal week of this fiscal year, by group and project - the group is the spool's
+    current Group in the Master Planning Sheet; joints of spools that are not in that sheet go under g = "". Cancelled joints are skipped.
+    """
+    fy_start = week_number_to_start_date(1)
+    group_of = {
+        create_composite_key(r.get("Project Code"), r.get("Drawing No"), r.get("Spool No")): str(r.get("Group") or "").strip()
+        for r in master_df.to_dict(orient="records")
+    }
+    names = {r.project_code: r.project_name for r in records}
+    totals: dict[tuple[str, str, int], list[float]] = {}
+    for slot, df in enumerate((fitup_df, welding_df)):
+        if df is None or df.empty:
+            continue
+        for row in df.to_dict(orient="records"):
+            if _is_cancelled(row):
+                continue
+            inch = row.get("Inch Dia")
+            day = parse_date(row.get(date_field))
+            if day is None or day < fy_start or not isinstance(inch, (int, float)) or inch != inch:
+                continue
+            key = (
+                group_of.get(create_composite_key(row.get("Project Code"), row.get("Drawing No"), row.get("Spool No")), ""),
+                str(row.get("Project Code") or ""),
+                fiscal_week_info(day)["week_number"],
+            )
+            totals.setdefault(key, [0.0, 0.0])[slot] += inch
+    return [
+        {"g": g, "pc": pc, "pn": names.get(pc, pc), "wk": wk, "fu": round(v[0], 2), "wd": round(v[1], 2)}
+        for (g, pc, wk), v in sorted(totals.items())
+    ]
 
 
 def build_hold_by_project_stage(

@@ -41,6 +41,7 @@ const ProductionApp = {
     ProductionCharts.render(store);
     ProductionTable.init(store);
     FitupBalance.init(store);
+    GroupPerformance.init(store);
 
     document.getElementById("last-updated").textContent = ProductionKPI.formatTimestamp(store.generatedAt);
     document.getElementById("clear-data-btn").hidden = false;

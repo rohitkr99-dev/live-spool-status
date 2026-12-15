@@ -6,10 +6,16 @@ Paste this to start the next chat cold.
 
 I'm continuing work on my `rohitkr99-dev/live-spool-status` repo (the DEE Piping Systems spool tracker). Read `CHANGELOG.md` first — it has the project's full history and reasoning. This file is just the handoff for exactly where I left off.
 
-## Production: Fit-Up Balance DB by Group (2026-12-14) - MERGED (PR 35, db00b93); deploy started, live check still to do
-New table on the Production page: Fit-Up DB (inch dia) still to do per group, week range From/To on Initial Week Planned (or Current Week), project filter, week-by-week columns,
-spools on hold / no-week tick boxes, click a group for its spools, Excel export. Needs the sync to run the new code before the page shows data (until then it says "will appear after the
-next data refresh"). Default range = up to last week (37 today): 281 spools, 4,170 DB; all weeks 14,774 DB + 1,545 DB in 72 spools with no group/week. Still to do: after the next hourly sync, open the live Production page and check the table shows data (default 281 spools / 4,170 DB on 14-Dec data, will move); ask whether the Thai wording is right. The person's Weekly file updated 2026-12-11 was used on the laptop only - the live data comes from Drive.
+## Production: Group Performance section (2026-12-15) - PR OPEN, not merged
+New section after Fit-Up Balance on the Production page (see CHANGELOG 2026-12-15 for definitions): plan view (on time / late / overdue per group, by Initial Week Planned) and weekly output view
+(Fit-Up / Welding DB per week, 4-week average, trend, weeks to clear), week range + project filter, drill-down, Excel export. Everything is credited to the spool's CURRENT group; the person is still getting
+the history of internal group changes from production, so the next step after merge + sync is to ask whether they have it and, if so, add a group-change view. Pipeline change: merge only on the person's go-ahead, then run the
+Drive sync and open the live page (login needed) to check it shows data. Thai wording is a suggestion. Group names that differ only in spelling in the Weekly file (DP02/DP2, NP10/NPA10, DEE DT/DEE-DT, DEE RK/DEE-RK, SBS 6/SBS6, SBS 1/SBS1)
+are shown as written - tell the owners, do not add a workaround. 35 tests fail on main already (test_ageing, test_summary, test_rework_pdqc_rule, ...) and tests/test_production_classify.py cannot be imported - not caused by this work.
+
+## Production: Fit-Up Balance DB by Group (2026-12-14) - LIVE (PR 35 merged, db00b93; synced; live page checked: 281 spools / 4,170 DB, 21 groups)
+Fit-Up DB still to do per group, week range on Initial Week Planned (or Current Week), project filter, week-by-week columns, hold / not-in-Weekly tick boxes, drill-down, Excel export. The 72 spools (1,545 DB) once labelled "No group" are
+released spools that are not in the Weekly Production file at all (all Weekly rows have a group) - now labelled "Not in Weekly file". Ask whether the Thai wording is right.
 
 ## Work Queues Excel formatted report (2026-12-10) - LIVE (PR 34 merged, 154b960; Deploy green; live files checked)
 Summary sheet + formatted department sheets (writer: js/mom-xlsx.js, shared with SIOP minutes - keep both working). Checked by running the real code on the published
