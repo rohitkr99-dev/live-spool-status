@@ -2724,3 +2724,9 @@ counted, with their SIOP group / week); 40 (1,059 DB; 27 NE Taweelah, 11 VOGT Ta
 Every one of the 11,525 Weekly rows has a Group, so "no group" was never a blank group.
 Not changed on purpose: group names that differ only in spelling in the Weekly file (DP02 / DP2, NP10 / NPA10, DEE DT / DEE-DT, DEE RK / DEE-RK, SBS 6 / SBS6, SBS 1 / SBS1) stay as written - the owners fix the sheet.
 **Found, not changed:** `config/production_rules.json -> welding_finish_fields.siop_planned_start_field` is "Start Date" but the SIOP workbook's column is "SIOP Planned Start", so the SIOP fallback for Planned Start has never filled any spool (`spools_planned_start_from_siop` is 0).
+
+### 2026-12-15 - Production: SIOP Planned Start fallback now actually fills
+
+`config/production_rules.json -> welding_finish_fields.siop_planned_start_field` said "Start Date", a column that does not exist after the SIOP workbook is read (its "Planned Start Date" is renamed to "SIOP Planned Start" by
+`config/column_mapping.json`), so the SIOP fallback for Planned Start never filled any spool. Now "SIOP Planned Start". Checked on the December files, before and after: exactly 32 spools change - all NE Taweelah, in the SIOP file but not in the Weekly sheet, Planned Start
+14-Dec-2026 from SIOP; status "No Planned Start" -> "Welding Finish", delay status "On Time". "With Planned Start" 11,525 -> 11,557, "Missing Planned Start" 3,103 -> 3,071, "From SIOP" 0 -> 32; no other KPI changes. Weekly always wins; SIOP only fills a gap.
