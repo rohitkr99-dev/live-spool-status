@@ -58,7 +58,7 @@
   "TE/25-26/196|20LDK01BR002|20LDK01BR002_SP2": {
     "hold_periods": [
       {
-        "hold_removed": null,
+        "hold_removed": "2026-12-14",
         "hold_start": "2026-11-02"
       }
     ]
@@ -236,6 +236,14 @@
       {
         "hold_removed": null,
         "hold_start": "2026-12-02"
+      }
+    ]
+  },
+  "TE/25-26/196|ASSEMBLY BOM-196|PM001825-479740": {
+    "hold_periods": [
+      {
+        "hold_removed": null,
+        "hold_start": "2026-12-14"
       }
     ]
   },
@@ -655,6 +663,14 @@
       }
     ]
   },
+  "TJ/25-26/207|251337_1A_IP002_032|251337-1A-IP-032-01": {
+    "hold_periods": [
+      {
+        "hold_removed": null,
+        "hold_start": "2026-12-14"
+      }
+    ]
+  },
   "TJ/25-26/207|251337_1A_IP002_055|251337-1A-IP-055-08": {
     "hold_periods": [
       {
@@ -666,7 +682,7 @@
   "TJ/25-26/207|251337_1A_LP002_009|251337-1A-LP-009-01": {
     "hold_periods": [
       {
-        "hold_removed": null,
+        "hold_removed": "2026-12-14",
         "hold_start": "2026-12-02"
       }
     ]
