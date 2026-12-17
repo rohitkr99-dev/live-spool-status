@@ -42,7 +42,7 @@ from typing import Any
 
 from production.logger import logger
 from production.reader import load_sources
-from production.ageing import build_fitup_done_lookup, build_spool_records, TRACKED_STAGES
+from production.ageing import build_fitup_done_lookup, build_line_history_sizes, build_spool_records, TRACKED_STAGES
 from rework_pdqc_rule import apply_rework_pdqc_rule
 from welding_finish import (
     build_line_history_lookup,
@@ -145,6 +145,12 @@ def run(
         fitup_db_lookup=fitup_db_lookup,
         fitup_done_lookup=fitup_done_lookup,
         weld_done_lookup=weld_done_lookup,
+        line_history_sizes=build_line_history_sizes(
+            sources.line_history,
+            fields["line_history_joint_no_field"],
+            fields["line_history_balance_size_fields"],
+            fields["line_history_balance_date_fields"],
+        ),
     )
 
     if not records:

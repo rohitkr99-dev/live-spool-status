@@ -194,7 +194,7 @@
     "production.currentlyOnHold": { en: "Currently on Hold", th: "กำลังพักงานอยู่ในขณะนี้" },
     // Fit-Up Balance DB by Group (2026-12-14). Thai wording is a suggestion - not yet confirmed by the shop floor.
     "production.fitup.title": { en: "Fit-Up Balance DB by Group", th: "ยอด DB Fit-Up คงค้างแยกตามกลุ่ม" },
-    "production.fitup.hint": { en: "Fit-Up DB (inch dia) still to be fitted up: each spool's DB minus its Fit-Up DB entries, for spools whose welding is not finished. Pick a week range to see the backlog at each group; click a group to see its spools.", th: "DB (นิ้ว) ที่ยังไม่ได้ Fit-Up: DB ของแต่ละสปูลลบด้วยรายการใน Fit-Up DB เฉพาะสปูลที่ยังเชื่อมไม่เสร็จ เลือกช่วงสัปดาห์เพื่อดูงานค้างของแต่ละกลุ่ม คลิกที่กลุ่มเพื่อดูรายการสปูล" },
+    "production.fitup.hint": { en: "Fit-Up DB (inch dia) still to be fitted up, for spools whose welding is not finished. For a spool in the Line History sheet it is the joints with no fit-up, welding RR or FRun date; otherwise its DB minus its Fit-Up DB entries. Pick a week range to see the backlog at each group; click a group to see its spools.", th: "DB (นิ้ว) ที่ยังไม่ได้ Fit-Up เฉพาะสปูลที่ยังเชื่อมไม่เสร็จ: สปูลที่อยู่ใน Line History นับจุดต่อที่ไม่มีวันที่ Fit-Up, Welding RR และ FRun ส่วนสปูลอื่นใช้ DB ลบด้วยรายการใน Fit-Up DB เลือกช่วงสัปดาห์เพื่อดูงานค้างของแต่ละกลุ่ม คลิกที่กลุ่มเพื่อดูรายการสปูล" },
     "production.fitup.waiting": { en: "Fit-Up balance data will appear after the next data refresh.", th: "ข้อมูลยอดคงค้าง Fit-Up จะแสดงหลังการอัปเดตข้อมูลครั้งถัดไป" },
     "production.fitup.basis": { en: "Week basis", th: "เกณฑ์สัปดาห์" },
     "production.fitup.basisInitial": { en: "Initial Week Planned", th: "สัปดาห์ที่วางแผนแรกเริ่ม" },

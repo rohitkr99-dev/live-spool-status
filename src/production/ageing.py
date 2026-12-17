@@ -126,6 +126,7 @@ class SpoolRecord:
     initial_week: str = ""
     week_planned: str = ""
     fitup_done_db: float = 0.0
+    lh_sizes: tuple[float, float] | None = None   # (total, balance) joint size from Line History; None = spool not in the sheet
     weld_done_db: float = 0.0   # same, from the Welding DB sheet (group performance, 2026-12-14)
     # Planned = in the Weekly Master Planning Sheet or in the SIOP Planned Spools workbook (the person's rule, 2026-12-15). A released spool in
     # neither is not planned yet and its release means nothing; plan_source says which file gave the group / weeks ("weekly" or "siop").
@@ -149,6 +150,29 @@ def build_fitup_done_lookup(fitup_db_df) -> dict[str, float]:
     return done
 
 
+def build_line_history_sizes(line_history_df, joint_no_field: str, size_fields: list[str], date_fields: list[str]) -> dict[str, tuple[float, float]]:
+    """
+    Composite Key -> (total size, balance size) over the spool's Line History joint rows (rows with a Joint No). Balance = the rows where every one of
+    date_fields is blank. Each row's size is its first filled column of size_fields. A joint repeated across files is counted once (latest file wins).
+    Spools with no size at all are left out, so the caller falls back to the old rule for them. See config/production_rules.json -> line_history_balance_comment.
+    """
+    if line_history_df is None or line_history_df.empty:
+        return {}
+    joints: dict[tuple[str, str], tuple[float, bool]] = {}
+    for row in line_history_df.to_dict(orient="records"):
+        joint = row.get(joint_no_field)
+        if is_empty(joint):
+            continue
+        ck = create_composite_key(row.get("Project Code"), row.get("Drawing No"), row.get("Spool No"))
+        size = next((_to_float(row.get(f)) for f in size_fields if not is_empty(row.get(f))), None)
+        joints[(ck, str(joint).strip())] = (size or 0.0, all(is_empty(row.get(f)) for f in date_fields))
+    sizes: dict[str, tuple[float, float]] = {}
+    for (ck, _), (size, open_joint) in joints.items():
+        total, balance = sizes.get(ck, (0.0, 0.0))
+        sizes[ck] = (total + size, balance + (size if open_joint else 0.0))
+    return {ck: value for ck, value in sizes.items() if value[0] > 0}
+
+
 def build_spool_records(
     fabrication_df,
     master_planning_df,
@@ -160,6 +184,7 @@ def build_spool_records(
     fitup_db_lookup=None,
     fitup_done_lookup=None,
     weld_done_lookup=None,
+    line_history_sizes=None,
 ) -> tuple[list[SpoolRecord], int]:
     """
     Returns (records, excluded_not_released_count). See Rule 0 in
@@ -306,6 +331,7 @@ def build_spool_records(
             initial_week=initial_week_lookup.get(ck, ""),
             week_planned=week_planned_lookup.get(ck, ""),
             fitup_done_db=(fitup_done_lookup or {}).get(ck, 0.0),
+            lh_sizes=(line_history_sizes or {}).get(ck),
             weld_done_db=(weld_done_lookup or {}).get(ck, 0.0),
             not_planned=ck not in plan_source_lookup,
             plan_source=plan_source_lookup.get(ck, ""),
