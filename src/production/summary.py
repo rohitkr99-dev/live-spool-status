@@ -320,7 +320,7 @@ def build_fitup_pendency(records: list[SpoolRecord]) -> dict[str, Any]:
             "w": _week_number(r.week_planned),
             "db": round(total, 2),
             "done": round(total - balance, 2),
-            "hold": r.currently_on_hold,
+            "hold": r.currently_on_hold or r.material_hold,
         })
     return {"current_week": fiscal_week_info(today())["week_number"], "spools": rows}
 
@@ -370,7 +370,7 @@ def build_group_performance(records: list[SpoolRecord], output: list[dict[str, A
             "wd": round(total if finished else min(r.weld_done_db, total), 2),
             "st": 2 if finished else (1 if r.work_started else 0),
             "fw": (fiscal_week_info(finish)["week_number"] if finish >= fy_start else 0) if finished and finish else None,
-            "hold": r.currently_on_hold,
+            "hold": r.currently_on_hold or r.material_hold,
         })
     return {
         "current_week": fiscal_week_info(today())["week_number"],

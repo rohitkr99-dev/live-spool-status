@@ -2757,3 +2757,10 @@ Asked by the person after the Line History balance went live: the cards and plan
 - A welding-finished spool counts as 100% fitted up AND welded, whatever entries are missing from the Fit-Up / Welding DB.
 - "To go" is added up from the balance (`fb`), not Total DB minus done: some spools' Line History balance is above their DPR Inch Dia. Total DB is still DPR Inch Dia. Weekly output figures (work done by date) and the top KPI cards are unchanged.
 - Note text under the plan view updated (EN/TH, Thai is Claude's wording). 424 tests pass. Page checked locally on a test page holding only this section (the real page needs a sign-in).
+
+### 2026-12-17 - Production: the Hold box in the Fit-Up Balance table counts MNA and Hold spools from the Weekly sheet
+
+The person's rule: Weekly sheet "Material/Hold Status" has "1. Confirm from Production" (free), "2. MNA Spool", "3. Hold Spool"; 2 and 3 count for the hold tick box.
+- `ageing.py` (`is_material_hold`, `SpoolRecord.material_hold`); the Fit-Up Balance and Group Performance rows' `hold` = Rework-workbook hold OR MNA/Hold. Backlog charts, ageing and the "Currently on Hold" chart are unchanged.
+- Box label is now "Include Hold / MNA spools". 425 tests pass; local run with the 17-Dec files: 76 spools / 1,349 DB held; table unticked 576 / 10,796 (652 / 12,144 ticked).
+- Group Performance has no tick box: its "On hold" column counts them, its balance and Fit-Up % still include them.

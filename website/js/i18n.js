@@ -207,7 +207,7 @@
     "production.fitup.presetThis": { en: "Up to this week", th: "ถึงสัปดาห์นี้" },
     "production.fitup.presetAll": { en: "All weeks", th: "ทุกสัปดาห์" },
     "production.fitup.byWeek": { en: "Show week by week", th: "แสดงแยกรายสัปดาห์" },
-    "production.fitup.includeHold": { en: "Include spools on hold", th: "รวมสปูลที่ถูกพักงาน" },
+    "production.fitup.includeHold": { en: "Include Hold / MNA spools", th: "รวมสปูลที่พักงาน / รอวัสดุ (MNA)" },
     "production.fitup.includeNoWeek": { en: "Include spools not planned yet", th: "รวมสปูลที่ยังไม่ได้วางแผน" },
     "production.fitup.empty": { en: "No pending Fit-Up DB for this selection.", th: "ไม่มี DB Fit-Up คงค้างสำหรับตัวเลือกนี้" },
     "production.fitup.group": { en: "Group", th: "กลุ่ม" },

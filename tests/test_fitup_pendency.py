@@ -1,5 +1,6 @@
 """Fit-Up DB still to do, by group (2026-12-14): who is counted, and what the balance is."""
 from production.ageing import build_fitup_done_lookup, build_line_history_sizes
+from production.ageing import is_material_hold
 from production.summary import build_fitup_pendency
 from test_loose_spools import _record
 import pandas as pd
@@ -75,3 +76,10 @@ def test_table_uses_line_history_when_the_spool_is_in_it_and_the_old_rule_otherw
     in_sheet.lh_sizes, done_in_sheet.lh_sizes = (12.0, 8.0), (10.0, 0.0)
     out = build_fitup_pendency([in_sheet, done_in_sheet, not_in_sheet])["spools"]
     assert [(r["db"], r["done"]) for r in out] == [(12.0, 4.0), (10, 4)]
+
+
+def test_mna_and_hold_in_the_weekly_sheet_count_as_on_hold():
+    assert [is_material_hold(s) for s in ("1. Confirm from Production", "2. MNA Spool", "3. Hold Spool", None, float("nan"))] == [False, True, True, False, False]
+    r = _record("sb", "not_started")
+    r.inch_dia, r.material_hold = 10, True
+    assert build_fitup_pendency([r])["spools"][0]["hold"] is True
