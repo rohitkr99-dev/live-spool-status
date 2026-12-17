@@ -63,7 +63,11 @@
     "Joint No.": "Joint No",
     "Joint No": "Joint No",
     "Weld FitUp Date": "Weld FitUp Date",
-    "Welding FRun Date": "Welding FRun Date"
+    "Welding RR Date": "Welding RR Date",
+    "Welding FRun Date": "Welding FRun Date",
+    "Icd Size": "Icd Size",
+    "Joint Inch Dia": "Joint Inch Dia",
+    "Joint Inch Dia.": "Joint Inch Dia"
   },
   "siop_planned": {
     "Project Code": "Project Code",

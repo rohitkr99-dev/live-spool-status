@@ -2741,3 +2741,11 @@ The full suite is green again: 420 passed, 0 failed (it was 35 failed + 1 uncoll
 - `test_pipeline`: the bundle file name comes from `output_files.dashboard_bundle` (an obfuscated name), not "dashboard_data.json"; the Line History test frame uses real dates (`pd.Timestamp` / `NaT`) like the reader gives, because a str/None mix cannot be compared.
 - `test_production_classify`: `welding_finish` lives in `src/welding_finish.py` (shared), not `src/production/`.
 No production bug was found while fixing these.
+
+### 2026-12-17 - Production: Fit-Up Balance DB now comes from the Line History joints
+
+The person's rule: for a spool in the Line History Sheet (matched on project code, drawing no. and spool no.), only rows with a Joint No count; balance = the sum of the joint size over rows where Weld FitUp Date, Welding RR Date and Welding FRun Date are ALL blank; total = the sum over all its joint rows; done = total - balance. A spool not in the sheet keeps the old rule (DPR Inch Dia minus its Fit-Up DB entries).
+The size is "Icd Size" for now. The person is adding a "Joint Inch Dia" column to the sheet; it is read automatically as soon as it exists, row by row, with Icd Size where a row is still blank (`config/production_rules.json -> line_history_balance_size_fields`). Do NOT use the sheet's "Inch Dia" column: it is blank on every joint still open.
+- `src/production/ageing.py` (`build_line_history_sizes`, `SpoolRecord.lh_sizes`), `summary.py` (`fitup_totals`, used by the Fit-Up Balance table and by the Fit-Up balance in Group Performance's weekly output view, new row field `fb`), `pipeline.py`, both config files, the hint text under the table (EN/TH, Thai is Claude's wording), 3 new tests (423 pass).
+- Checked with the 17-Dec files (local run, no Rework workbook): three example spools match the person-reviewed figures; table 692 spools / 13,234 DB (652 / 12,144 without the not-planned ones).
+- Group Performance's plan view (Total DB, Fit-Up %) is unchanged: it still uses DPR Inch Dia and the Fit-Up DB entries.

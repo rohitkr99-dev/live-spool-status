@@ -156,7 +156,7 @@ const GroupPerformance = {
       if (o.wk >= current - 8 && o.wk <= current - 5) g.prev4 += v / 4;
     });
     // balance still to do on the spools in the range whose welding is not finished (same scope as the Fit-Up balance table)
-    planRows.forEach((r) => { if (r.st < 2) get(r.g).balance += r.db - r[m]; });
+    planRows.forEach((r) => { if (r.st < 2) get(r.g).balance += m === "fu" ? (r.fb ?? r.db - r.fu) : r.db - r[m]; });
     groups.forEach((g) => {
       g.trend = g.prev4 > 0 ? Math.round((100 * (g.avg4 - g.prev4)) / g.prev4) : null;
       g.clearWeeks = g.balance > 0 && g.avg4 > 0 ? g.balance / g.avg4 : null;
