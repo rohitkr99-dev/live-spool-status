@@ -6,6 +6,7 @@
  * Python (src/production/summary.py -> build_group_performance) sends one row per released, non-loose spool that is in the Weekly
  * workbook's Master Planning Sheet:
  *   g = group (the spool's CURRENT group), iw / w = Initial / current week, db = Inch Dia, fu / wd = Fit-Up / Welding DB done,
+ *   fb = fit-up balance (same rule as the Fit-Up Balance table),
  *   st = 0 not started, 1 started, 2 welding finished, fw = fiscal week welding finished (0 = before this fiscal year), hold.
  * plus `output`: Fit-Up / Welding DB done per fiscal week, by group and project, and `current_week`.
  * This file adds the rows up for the week range / project picked. Plan view groups spools by Initial Week Planned (the person's rule:
@@ -95,13 +96,13 @@ const GroupPerformance = {
   },
 
   blank(name) {
-    return { name, spools: 0, db: 0, fu: 0, wd: 0, finished: 0, notStarted: 0, due: 0, ontime: 0, late: 0, lateWeeks: 0, overdue: 0, slipped: 0, slipWeeks: 0, hold: 0 };
+    return { name, spools: 0, db: 0, fu: 0, fb: 0, wd: 0, finished: 0, notStarted: 0, due: 0, ontime: 0, late: 0, lateWeeks: 0, overdue: 0, slipped: 0, slipWeeks: 0, hold: 0 };
   },
 
   addSpool(g, r) {
     g.spools += 1;
     g.db += r.db;
-    g.fu += r.fu;
+    g.fb += r.fb ?? r.db - r.fu;
     g.wd += r.wd;
     if (r.st === 2) g.finished += 1;
     if (r.st === 0) g.notStarted += 1;
@@ -115,6 +116,7 @@ const GroupPerformance = {
   },
 
   finish(g) {
+    g.fu = Math.max(g.db - g.fb, 0); // so that "done" and "to go" add up to the total, and "to go" matches the Fit-Up Balance table
     g.fuPct = this.pct(g.fu, g.db);
     g.wdPct = this.pct(g.wd, g.db);
     g.onTimePct = this.pct(g.ontime, g.due);
@@ -286,7 +288,7 @@ const GroupPerformance = {
     const cards = [
       this.card(t("cardGroups"), plan.length, `${this.num(total.spools)} ${t("spoolsPlanned")}`),
       this.card(t("cardDb"), this.num(total.db), `${t("fuDone")} ${this.num(total.fu)} · ${t("wdDone")} ${this.num(total.wd)}`),
-      this.card(t("cardFuPct"), this.pctText(total.fuPct), `${this.num(total.db - total.fu)} DB ${t("toGo")}`),
+      this.card(t("cardFuPct"), this.pctText(total.fuPct), `${this.num(total.fb)} DB ${t("toGo")}`),
       this.card(t("cardWdPct"), this.pctText(total.wdPct), `${this.num(total.db - total.wd)} DB ${t("toGo")}`),
       this.card(t("cardFinished"), this.pctText(this.pct(total.finished, total.spools)), `${this.num(total.finished)} ${t("of")} ${this.num(total.spools)} ${t("spoolsShort")}`, "good"),
       this.card(t("cardOnTime"), this.pctText(total.onTimePct), `${this.num(total.ontime)} ${t("of")} ${this.num(total.due)} ${t("dueShort")}`, "good"),
