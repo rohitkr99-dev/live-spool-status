@@ -45,6 +45,7 @@ from utils import (
     today,
 )
 import hold_ledger
+from constants import MATERIAL_HOLD_STATUS_RAW
 from production.classify import classify_category
 from rework_pdqc_rule import REWORK_LATEST_STATUS
 from welding_finish import determine_welding_finish
@@ -70,6 +71,12 @@ def _to_float(value) -> float | None:
     return None if result != result else result  # NaN check without importing math/pandas
 
 
+def is_material_hold(status) -> bool:
+    """Weekly sheet "Material/Hold Status": "2. MNA Spool" and "3. Hold Spool" are held, "1. Confirm from Production" and blank are not."""
+    text = str(status or "").upper()
+    return "MNA" in text or "HOLD" in text
+
+
 @dataclass
 class SpoolRecord:
     composite_key: str
@@ -90,6 +97,7 @@ class SpoolRecord:
     is_complete: bool = False
     is_delayed: bool = False
     currently_on_hold: bool = False
+    material_hold: bool = False   # Weekly sheet Material/Hold Status is MNA or Hold; only for the Fit-Up Balance / Group Performance "on hold" flag
 
     # "Accept" / "Rework" / "Hold" / None, straight off the
     # Fabrication dataframe's "Rework Latest Status" column - set by
@@ -214,6 +222,7 @@ def build_spool_records(
     initial_week_lookup: dict[str, str] = {}
     week_planned_lookup: dict[str, str] = {}
     plan_source_lookup: dict[str, str] = {}
+    material_hold_keys: set[str] = set()
     reference_today = today()
     for row_dict in master_planning_df.to_dict(orient="records"):
         ck = create_composite_key(
@@ -230,6 +239,8 @@ def build_spool_records(
         plan_source_lookup[ck] = "weekly"
         initial_week_lookup[ck] = str(row_dict.get("Initial Week Planned") or "").strip()
         week_planned_lookup[ck] = str(row_dict.get("Week") or "").strip()
+        if is_material_hold(row_dict.get(MATERIAL_HOLD_STATUS_RAW)):
+            material_hold_keys.add(ck)
 
         days_lost = material_hold_working_days_lost(
             row_dict.get("Initial Week Planned"),
@@ -335,6 +346,7 @@ def build_spool_records(
             weld_done_db=(weld_done_lookup or {}).get(ck, 0.0),
             not_planned=ck not in plan_source_lookup,
             plan_source=plan_source_lookup.get(ck, ""),
+            material_hold=ck in material_hold_keys,
         )
 
         record.currently_on_hold = hold_ledger.is_currently_on_hold(hold_store, ck)
