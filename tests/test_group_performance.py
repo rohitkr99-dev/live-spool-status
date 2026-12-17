@@ -58,3 +58,12 @@ def test_cards_leave_out_spools_that_are_not_planned_yet():
     unplanned.not_planned = True
     kpis = build_kpis([planned, unplanned])
     assert (kpis["welding_not_started"], kpis["welding_in_progress"], kpis["welding_not_planned"]) == (1, 0, 1)
+
+
+def test_welding_finished_counts_as_done_and_balance_follows_the_fitup_balance_rule():
+    finished = _spool(inch=10, fu=4, wd=2, status="finished_frun", finish=week_number_to_start_date(5))
+    finished.lh_sizes = (12.0, 3.0)          # open joints left in Line History do not count once welding is finished
+    partly = _spool(inch=10, fu=4, wd=2)
+    partly.lh_sizes = (16.0, 12.0)           # Line History balance can be more than Inch Dia
+    rows = build_group_performance([finished, partly], [])["spools"]
+    assert [(r["fu"], r["fb"], r["wd"]) for r in rows] == [(10, 0, 10), (0, 12, 2)]

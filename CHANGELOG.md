@@ -2749,3 +2749,11 @@ The size is "Icd Size" for now. The person is adding a "Joint Inch Dia" column t
 - `src/production/ageing.py` (`build_line_history_sizes`, `SpoolRecord.lh_sizes`), `summary.py` (`fitup_totals`, used by the Fit-Up Balance table and by the Fit-Up balance in Group Performance's weekly output view, new row field `fb`), `pipeline.py`, both config files, the hint text under the table (EN/TH, Thai is Claude's wording), 3 new tests (423 pass).
 - Checked with the 17-Dec files (local run, no Rework workbook): three example spools match the person-reviewed figures; table 692 spools / 13,234 DB (652 / 12,144 without the not-planned ones).
 - Group Performance's plan view (Total DB, Fit-Up %) is unchanged: it still uses DPR Inch Dia and the Fit-Up DB entries.
+
+### 2026-12-17 - Production: Group Performance cards and plan view use the new Fit-Up balance; finished spools count as welded
+
+Asked by the person after the Line History balance went live: the cards and plan view still showed Inch Dia minus Fit-Up DB entries.
+- Fit-Up to go / Fit-Up % / Fit-Up done (cards, plan table, drill-down, Excel) now follow the Fit-Up Balance table's rule (`fitup_totals`).
+- A welding-finished spool counts as 100% fitted up AND welded, whatever entries are missing from the Fit-Up / Welding DB.
+- "To go" is added up from the balance (`fb`), not Total DB minus done: some spools' Line History balance is above their DPR Inch Dia. Total DB is still DPR Inch Dia. Weekly output figures (work done by date) and the top KPI cards are unchanged.
+- Note text under the plan view updated (EN/TH, Thai is Claude's wording). 424 tests pass. Page checked locally on a test page holding only this section (the real page needs a sign-in).

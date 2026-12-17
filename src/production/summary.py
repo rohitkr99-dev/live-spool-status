@@ -335,7 +335,9 @@ def build_group_performance(records: list[SpoolRecord], output: list[dict[str, A
     Planning Sheet, so it has a Group and an Initial Week Planned (or, failing that, is in the SIOP Planned Spools workbook, which then gives both); the page adds the rows up for the week range / project picked.
     Everything is credited to the spool's CURRENT Group (the Weekly sheet's "Group" column) - groups are sometimes changed internally and
     the history of those changes is not available yet.
-    g = group, iw / w = Initial / current week, db = Inch Dia, fu / wd = Fit-Up / Welding DB done (capped at db),
+    g = group, iw / w = Initial / current week, db = Inch Dia, fu / wd = Fit-Up / Welding DB done (capped at db), fb = fit-up balance
+    (same rule as the Fit-Up Balance table; it can exceed db, as it is added up from Line History sizes). A welding-finished spool
+    counts as fully fitted up and welded (fu = wd = db, fb = 0), whatever entries are missing from the Fit-Up / Welding DB.
     st = 0 not started, 1 started, 2 welding finished, fw = fiscal week welding finished (0 = before this fiscal year, null = not finished).
     not_planned = unfinished spools in neither the Weekly workbook nor the SIOP file (no group, left out); from_siop = counted spools whose group and week come from the SIOP file.
     output = build_group_output() rows, work done per calendar (fiscal) week.
@@ -353,6 +355,7 @@ def build_group_performance(records: list[SpoolRecord], output: list[dict[str, A
         total = r.inch_dia or 0.0
         finish = r.stage_dates.get("welding_finish")
         finished = r.welding_status.startswith("finished")
+        balance = 0.0 if finished else fitup_totals(r)[1]
         rows.append({
             "pc": r.project_code,
             "pn": r.project_name,
@@ -362,9 +365,9 @@ def build_group_performance(records: list[SpoolRecord], output: list[dict[str, A
             "iw": _week_number(r.initial_week),
             "w": _week_number(r.week_planned),
             "db": round(total, 2),
-            "fu": round(min(r.fitup_done_db, total), 2),
-            "fb": round(fitup_totals(r)[1], 2),   # fit-up balance, same rule as the Fit-Up Balance table
-            "wd": round(min(r.weld_done_db, total), 2),
+            "fu": round(max(total - balance, 0.0), 2),
+            "fb": round(balance, 2),
+            "wd": round(total if finished else min(r.weld_done_db, total), 2),
             "st": 2 if finished else (1 if r.work_started else 0),
             "fw": (fiscal_week_info(finish)["week_number"] if finish >= fy_start else 0) if finished and finish else None,
             "hold": r.currently_on_hold,
