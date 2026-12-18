@@ -11,7 +11,8 @@ Rule and details: CHANGELOG 2026-12-17. In short: spool in Line History -> balan
 
 ## MNA / Hold spools in the Hold box (2026-12-17) - LIVE (PR 40 merged; synced and deployed; live bundle checked)
 Asked for by the person: Weekly "Material/Hold Status" 2 (MNA) and 3 (Hold) count for the Fit-Up Balance hold box. Live: ticked 652 spools / 12,144 DB, unticked 597 / 11,481 (55 held, 663 DB).
-NOTE: that sync used the Weekly file as on Drive 17-Dec 08:43 local (60 flagged). The laptop copy saved 16:21 has 118 flagged (would give unticked 576 / 10,796) - the person was asked to upload it; check after the next sync.
+UPDATE 2026-12-18 02:40 UTC sync: the person uploaded the newer Weekly file - 118 flagged (82 Hold, 36 MNA); live unticked 987 planned spools / 14,836 DB, ticked 1,061 / 16,167; both example spools now show on hold. The jump from 652 to 1,061 planned spools is from a newer DPR (released spools 14,628 -> 15,384), not from the code.
+WATCH: Drive now holds TWO Line History files (16-12-2026 and 18-12-2026, each a full sheet); the pipeline concatenates Line History workbooks, so rows are doubled. The balance rule dedupes (spool, joint), latest file wins, but the stage status (Partial Fit-Up) does not - the person was told to remove the 16-12 file from Drive (their file, not touched). The 18-12 file still has no "Joint Inch Dia" column (header checked on the laptop copy).
 Group Performance cards still include held spools (no box there) - told the person, offered to add one.
 
 ## Group Performance Fit-Up / welding on finished spools (2026-12-17) - LIVE (PR 39 merged; synced and deployed; live bundle checked)
