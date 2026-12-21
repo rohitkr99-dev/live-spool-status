@@ -618,7 +618,7 @@
   "TJ/25-26/206|V17566-PIND-0088|V17566-PIND-0088-05": {
     "hold_periods": [
       {
-        "hold_removed": null,
+        "hold_removed": "2026-12-17",
         "hold_start": "2026-12-17"
       }
     ]
