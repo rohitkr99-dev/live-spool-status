@@ -9,6 +9,8 @@ I'm continuing work on my `rohitkr99-dev/live-spool-status` repo (the DEE Piping
 ## Fit-Up Balance DB from Line History joints (2026-12-17) - LIVE (PR 38 merged, 3c656b9; synced; live bundle checked: 652 planned spools / 12,144 DB; 692 / 13,234 with not-planned)
 Rule and details: CHANGELOG 2026-12-17. In short: spool in Line History -> balance = joint size over joint rows with fit-up, welding RR and FRun dates all blank; otherwise the old Fit-Up DB rule. Size = "Icd Size" until the person adds "Joint Inch Dia" to the sheet (picked up automatically). WHEN THEY SAY IT IS THERE: after a sync, check the header is spelled "Joint Inch Dia" and that the figures changed as expected. Group Performance plan view was aligned next (section below).
 
+## Licence (2026-12-22) - LIVE: "All rights reserved" (was MIT), asked for by the owner. Do not put a permissive licence back.
+
 ## MNA / Hold spools in the Hold box (2026-12-17) - LIVE (PR 40 merged; synced and deployed; live bundle checked)
 Asked for by the person: Weekly "Material/Hold Status" 2 (MNA) and 3 (Hold) count for the Fit-Up Balance hold box. Live: ticked 652 spools / 12,144 DB, unticked 597 / 11,481 (55 held, 663 DB).
 UPDATE 2026-12-18 02:40 UTC sync: the person uploaded the newer Weekly file - 118 flagged (82 Hold, 36 MNA); live unticked 987 planned spools / 14,836 DB, ticked 1,061 / 16,167; both example spools now show on hold. The jump from 652 to 1,061 planned spools is from a newer DPR (released spools 14,628 -> 15,384), not from the code.

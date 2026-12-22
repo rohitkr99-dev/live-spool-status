@@ -426,4 +426,4 @@ dashboard_data.json  (bundle of the above, uploaded into the dashboard,
 
 # License
 
-This project is intended for internal production monitoring and process improvement. Licensing and distribution terms will be defined before public release.
+Copyright (c) 2026 Rohit Choubey. All rights reserved. See `LICENSE`.

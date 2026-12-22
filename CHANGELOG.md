@@ -2764,3 +2764,7 @@ The person's rule: Weekly sheet "Material/Hold Status" has "1. Confirm from Prod
 - `ageing.py` (`is_material_hold`, `SpoolRecord.material_hold`); the Fit-Up Balance and Group Performance rows' `hold` = Rework-workbook hold OR MNA/Hold. Backlog charts, ageing and the "Currently on Hold" chart are unchanged.
 - Box label is now "Include Hold / MNA spools". 425 tests pass; local run with the 17-Dec files: 76 spools / 1,349 DB held; table unticked 576 / 10,796 (652 / 12,144 ticked).
 - Group Performance has no tick box: its "On hold" column counts them, its balance and Fit-Up % still include them.
+
+### 2026-12-22 - Licence changed from MIT to "All rights reserved"
+
+Asked for by the owner. `LICENSE` and the README licence section only; no code or website change. Earlier versions stay under MIT for anyone who already has a copy.
