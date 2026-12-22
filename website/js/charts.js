@@ -8,8 +8,8 @@
  * already-computed per-spool fields (Current Stage, Total Age,
  * Inch Dia, Surface Area Out, Total Wt.) - this module only groups
  * and sums those existing numbers for Chart.js's API (the same
- * "re-sum already-final numbers" pattern used by stageThroughput.js
- * and stageAgeing.js), it doesn't derive new business figures.
+ * "re-sum already-final numbers" pattern used by
+ * stageAgeing.js), it doesn't derive new business figures.
  */
 
 const SpoolCharts = {

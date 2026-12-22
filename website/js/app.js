@@ -60,7 +60,6 @@ const SpoolApp = {
     SpoolKPI.render(view.dashboardSummary);
     SpoolFabline.render(view.dashboardSummary);
     SpoolCharts.render(view);
-    SpoolStageThroughput.render(view);
     SpoolStageAgeing.render(store);
     SpoolSCurve.render(store);
     SpoolProjectFilter.syncStageSections();
@@ -93,7 +92,6 @@ const SpoolApp = {
     SpoolKPI.render(view.dashboardSummary);
     SpoolFabline.render(view.dashboardSummary);
     SpoolCharts.render(view);
-    SpoolStageThroughput.render(view);
     SpoolProjectFilter.syncStageSections();
     SpoolMaterialHold.render(view.dashboardSummary);
     SpoolTables.applyScope(view.masterSpools, view.exceptions);

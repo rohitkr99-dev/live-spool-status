@@ -48,14 +48,12 @@ const PRODUCTION_CONFIG = {
   // not resolved" reads the same way it does everywhere else on this
   // page; department/material bars use a neutral tone since they're
   // not good/bad splits.
-  mhPendingColor: "#A82E30",
   mhNeutralColor: "#6E5FD1",
   mhCleanColor: "#00948a",
   mhIssueColor: "#C9791F",
 
   // Backlog by Operation section (src/production/backlog.py) - a
-  // 4-step severity ramp reused identically across all 5 backlog
-  // charts, from "on time" (same teal as onTimeColor) through to
+  // 4-step severity ramp for the days-late split, from "on time" (same teal as onTimeColor) through to
   // "worst" (same red as delayedColor), with two intermediate
   // ambers so the 4 buckets are visually distinguishable at a
   // glance without relying on the legend alone.

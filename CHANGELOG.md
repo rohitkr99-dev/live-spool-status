@@ -2768,3 +2768,15 @@ The person's rule: Weekly sheet "Material/Hold Status" has "1. Confirm from Prod
 ### 2026-12-22 - Licence changed from MIT to "All rights reserved"
 
 Asked for by the owner. `LICENSE` and the README licence section only; no code or website change. Earlier versions stay under MIT for anyone who already has a copy.
+
+### 2026-12-22 - Fewer charts: 10 removed, 18 combined into 4 (66 -> 42)
+
+Asked for by the person ("declutter, max info with least clutter"); they decided chart by chart.
+- Removed: Projects "Spools by Stage"; Production "Currently on Hold", "Currently in Rework", "Handover Status", "Handover Volume by Month", "Top Pending / Hold Reasons" (the reason is now written on the Open Hold Reasons card), "Weekly First-Pass Yield"; Painting "Stage Completion Funnel", "Median Cycle Time by Material"; Packing "Packing Status".
+- Combined: 5 backlog charts -> one stacked "Backlog by Operation" (five Excel buttons kept); 6 stage-wise ageing charts -> one with a category picker; Painting Primer / Pickling / PDI Offer / PDI Clearance output -> "Output by Bay"; Packing Trend + Dispatch Trend -> one chart, one set of buttons.
+- Output by Bay used to leave out spools with no bay, so it did not match the process totals. `src/painting/summary.py` now counts them as "No bay" (blank, NA or "0" in BAY NO); its Excel export includes them too. Checked on the 22-Dec data: all 6 processes x day / week / month equal the old charts. Bars are now stacked by bay. The page needs a sync after the merge to show "No bay".
+- Internal vs External Blasting is shorter: last 12 periods by default instead of 20, thinner rows; the From / To lists still reach every period.
+- Phones: filter buttons wrap instead of pushing the page sideways (Painting already had this); long bar series no longer lose their bars behind the theme's outline (`studio-theme.js`).
+- The hold / rework by stage figures and the handover status, monthly and first-pass-yield figures are still in the data files, only not drawn.
+- Exporting to PDF prints only the ageing category picked on screen.
+- "Handover By Material" stays until the person decides. Thai wording of the new labels is Claude's.

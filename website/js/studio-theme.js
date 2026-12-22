@@ -97,7 +97,8 @@
         ds.borderRadius = stacked ? 2 : 4;
         if (!stacked) ds.maxBarThickness = 44;
         ds.borderSkipped = false;
-        ds.borderWidth = stacked ? 0.5 : 1;
+        // No outline on long series: on a phone it would cover the whole bar.
+        ds.borderWidth = stacked ? 0.5 : chart.data.labels.length > 40 ? 0 : 1;
         ds.borderColor = CARD;
       });
     },

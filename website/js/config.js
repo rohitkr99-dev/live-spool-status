@@ -167,7 +167,7 @@ const SPOOL_STATUS_CONFIG = {
   // The 7 fabrication stages, in sequence, with the master_spools.json
   // date field each one completes on - matches config/stages.json in
   // the Python pipeline exactly (sequence + date_field + display_name).
-  // Used by the Stage Throughput dashboard (js/stageThroughput.js) to
+  // Used by the Stage Ageing charts (js/stageAgeing.js) to
   // know which already-computed date column to group each stage's
   // spools by; it introduces no new business logic of its own.
   stageSequence: [

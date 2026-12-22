@@ -13,10 +13,8 @@ const PackingCharts = {
 
   instances: {},
   store: null,
-  packingGranularity: "Week",
-  packingMetric: "count",
-  dispatchGranularity: "Week",
-  dispatchMetric: "count",
+  trendGranularity: "Week",
+  trendMetric: "count",
 
   chartFont: {
     family: "Inter, sans-serif",
@@ -74,11 +72,9 @@ const PackingCharts = {
 
   render(store) {
     this.store = store;
-    this.renderStatusDonut();
     this.renderProjectStatusChart();
     this.setupTrendFilters();
-    this.renderPackingTrend();
-    this.renderDispatchTrend();
+    this.renderTrend();
     this.renderShipmentBubble();
   },
 
@@ -91,86 +87,6 @@ const PackingCharts = {
 
   metricLabel(metric) {
     return metric === "weight_mt" ? "Weight (MT)" : metric === "qty" ? "Qty (pcs)" : "Spool count";
-  },
-
-  // ---------------------------------------------------------------
-  // Status donut - Balance in Project / Packed / Dispatched spool
-  // counts
-  // ---------------------------------------------------------------
-  renderStatusDonut() {
-    this.destroy("status");
-    const ctx = document.getElementById("chart-status");
-    if (!ctx) return;
-
-    const breakdown = this.store.statusBreakdown || [];
-    const order = PACKING_CONFIG.statusOrder;
-    const rows = order
-      .map((status) => breakdown.find((b) => b.status === status))
-      .filter(Boolean);
-
-    this.instances.status = new Chart(ctx, {
-      type: "doughnut",
-      data: {
-        labels: rows.map((r) => `${r.status} (${r.spool_count.toLocaleString("en-US")})`),
-        datasets: [{
-          data: rows.map((r) => r.spool_count),
-          backgroundColor: rows.map((r) => PACKING_CONFIG.statusColor[r.status]),
-          borderColor: "#FFFFFF",
-          borderWidth: 2,
-        }],
-      },
-      options: {
-        responsive: true,
-        maintainAspectRatio: false,
-        cutout: "62%",
-        // Wide standalone card leaves a lot of empty space either side
-        // of the ring - put the legend there (with each slice's %)
-        // instead of a cramped row underneath. Falls back to bottom on
-        // narrow/mobile widths where there's no side space to use.
-        plugins: {
-          legend: {
-            position: window.innerWidth < 640 ? "bottom" : "right",
-            align: "center",
-            labels: {
-              boxWidth: 13,
-              boxHeight: 13,
-              padding: 14,
-              font: { size: 12.5, weight: "600" },
-              generateLabels(chart) {
-                const data = chart.data;
-                if (!data.labels.length || !data.datasets.length) return [];
-                const dataset = data.datasets[0];
-                const total = dataset.data.reduce((a, b) => a + b, 0);
-                return rows.map((r, i) => {
-                  const pct = total ? ((dataset.data[i] / total) * 100).toFixed(1) : "0.0";
-                  return {
-                    text: `${r.status} \u2013 ${r.spool_count.toLocaleString("en-US")} (${pct}%)`,
-                    fillStyle: dataset.backgroundColor[i],
-                    strokeStyle: dataset.borderColor,
-                    lineWidth: dataset.borderWidth,
-                    // Chart.js's own default generateLabels sets this from
-                    // the same option - a custom generateLabels has to set
-                    // it itself, or the text falls back to canvas-default
-                    // black regardless of the dark/light theme.
-                    fontColor: chart.legend.options.labels.color,
-                    hidden: false,
-                    index: i,
-                  };
-                });
-              },
-            },
-          },
-          tooltip: {
-            callbacks: {
-              label(item) {
-                const row = rows[item.dataIndex];
-                return ` ${row.status}: ${row.spool_count.toLocaleString("en-US")} spools · ${row.weight_mt.toFixed(2)} MT`;
-              },
-            },
-          },
-        },
-      },
-    });
   },
 
   // ---------------------------------------------------------------
@@ -250,21 +166,13 @@ const PackingCharts = {
   // src/packing/summary.py -> FISCAL_YEAR_START / _in_fiscal_year().
   // ---------------------------------------------------------------
   setupTrendFilters() {
-    this._wireFilterGroup("packing-period-filter", "granularity", (value) => {
-      this.packingGranularity = value;
-      this.renderPackingTrend();
+    this._wireFilterGroup("trend-period-filter", "granularity", (value) => {
+      this.trendGranularity = value;
+      this.renderTrend();
     });
-    this._wireFilterGroup("packing-metric-filter", "metric", (value) => {
-      this.packingMetric = value;
-      this.renderPackingTrend();
-    });
-    this._wireFilterGroup("dispatch-period-filter", "granularity", (value) => {
-      this.dispatchGranularity = value;
-      this.renderDispatchTrend();
-    });
-    this._wireFilterGroup("dispatch-metric-filter", "metric", (value) => {
-      this.dispatchMetric = value;
-      this.renderDispatchTrend();
+    this._wireFilterGroup("trend-metric-filter", "metric", (value) => {
+      this.trendMetric = value;
+      this.renderTrend();
     });
   },
 
@@ -301,21 +209,33 @@ const PackingCharts = {
   // bar charts (website/js/charts.js) for visual parity, same as
   // renderProjectStatusChart() above - only the per-series colour
   // passed in by each caller differs.
-  _renderTrendChart(key, canvasId, trend, granularity, metric, color, label) {
-    this.destroy(key);
-    const ctx = document.getElementById(canvasId);
+  renderTrend() {
+    this.destroy("trend");
+    const ctx = document.getElementById("chart-trend");
     if (!ctx) return;
 
-    const rows = (trend && trend[this._granularityKey(granularity)]) || [];
-    const rawKeys = rows.map((r) => r.period || r.date);
-    const labels = rawKeys.map((raw) => this._formatPeriodLabel(raw, granularity));
-    const data = rows.map((r) => r[metric] || 0);
+    const granularity = this.trendGranularity;
+    const metric = this.trendMetric;
+    document.getElementById("chart-trend-hint").textContent =
+      `${this.metricLabel(metric)}, by ${granularity.toLowerCase()}, by Packing Date and Dispatched Date · FY26 (from 30-Mar-2025)`;
 
-    this.instances[key] = new Chart(ctx, {
+    const byPeriod = (trend) => new Map(
+      ((trend && trend[this._granularityKey(granularity)]) || []).map((r) => [r.period || r.date, r[metric] || 0])
+    );
+    const packed = byPeriod(this.store.packingTrend);
+    const dispatched = byPeriod(this.store.dispatchTrend);
+    const rawKeys = [...new Set([...packed.keys(), ...dispatched.keys()])].sort();
+    const labels = rawKeys.map((raw) => this._formatPeriodLabel(raw, granularity));
+    const dataset = (label, values, color) => ({
+      label, data: rawKeys.map((k) => values.get(k) || 0), backgroundColor: color, borderRadius: 4, maxBarThickness: 40,
+      categoryPercentage: 0.9, barPercentage: 0.95,
+    });
+
+    this.instances.trend = new Chart(ctx, {
       type: "bar",
       data: {
         labels,
-        datasets: [{ label, data, backgroundColor: color, borderRadius: 4, maxBarThickness: 40 }],
+        datasets: [dataset("Packed", packed, "#0c2dd5"), dataset("Dispatched", dispatched, "#1F8A55")],
       },
       options: {
         responsive: true,
@@ -338,7 +258,7 @@ const PackingCharts = {
           },
         },
         plugins: {
-          legend: { display: false },
+          legend: { position: "top", align: "end", labels: { font: this.chartFont, boxWidth: 10, usePointStyle: true, pointStyle: "circle" } },
           tooltip: {
             titleFont: this.chartFont,
             bodyFont: this.chartFont,
@@ -353,24 +273,6 @@ const PackingCharts = {
         },
       },
     });
-  },
-
-  renderPackingTrend() {
-    document.getElementById("chart-packing-trend-hint").textContent =
-      `${this.metricLabel(this.packingMetric)}, by ${this.packingGranularity.toLowerCase()}, by Packing Date · FY26 (from 30-Mar-2025)`;
-    this._renderTrendChart(
-      "packingTrend", "chart-packing-trend", this.store.packingTrend,
-      this.packingGranularity, this.packingMetric, "#0c2dd5", "Packed",
-    );
-  },
-
-  renderDispatchTrend() {
-    document.getElementById("chart-dispatch-trend-hint").textContent =
-      `${this.metricLabel(this.dispatchMetric)}, by ${this.dispatchGranularity.toLowerCase()}, by Dispatched Date · FY26 (from 30-Mar-2025)`;
-    this._renderTrendChart(
-      "dispatchTrend", "chart-dispatch-trend", this.store.dispatchTrend,
-      this.dispatchGranularity, this.dispatchMetric, "#1F8A55", "Dispatched",
-    );
   },
 
   // ---------------------------------------------------------------

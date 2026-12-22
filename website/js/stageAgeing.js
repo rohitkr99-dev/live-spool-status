@@ -24,7 +24,7 @@
  * re-sum for bucket_counts/spool_count, a spool_count-weighted mean
  * for average_days) - the same "combine already-final numbers"
  * pattern used elsewhere on this dashboard (see charts.js ->
- * aggregateActivity(), stageThroughput.js -> aggregate()). It never
+ * aggregateActivity()). It never
  * derives a new PER-SPOOL figure itself.
  */
 

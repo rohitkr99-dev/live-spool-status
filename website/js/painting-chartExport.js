@@ -72,23 +72,6 @@ const PaintingChartExport = {
   // identity columns above.
   // ---------------------------------------------------------------
 
-  funnelRows(spools) {
-    return spools.map((s) => ({
-      ...this.identity(s),
-      "In Painting Plan": s.in_painting_plan ? "Yes" : "No",
-      "Internal Blasting Reqd": s.internal_blasting_reqd,
-      "Internal Blasting Date": s.internal_blasting_date,
-      "Paint Applicable (Coats ≥ 1)": s.paint_applicable === null ? null : (s.paint_applicable ? "Yes" : "No"),
-      "External Blasting Date": s.external_blasting_date,
-      "Primer Date": s.primer_date,
-      "Pickling Route": s.is_pickling_route ? "Yes" : "No",
-      "Pickling Date": s.pickling_date,
-      "PDI Offer Date": s.pdi_offer_date,
-      "PDI Clearance Date": s.pdi_clearance_date,
-      "Painting Status": s.painting_status,
-    }));
-  },
-
   bottleneckRows(spools) {
     // Every merged spool, every segment column - per the person
     // (2026-09-04): "every spool in that segment, not skipped". A
@@ -139,17 +122,6 @@ const PaintingChartExport = {
       }));
   },
 
-  outputStageRows(spools, dateField, dateLabel) {
-    return spools
-      .filter((s) => s[dateField])
-      .map((s) => ({
-        ...this.identity(s),
-        [dateLabel]: s[dateField],
-        "Bay No.": s.bay_no,
-        "Surface Area (m²)": s.surface_area,
-      }));
-  },
-
   blastingRows(spools) {
     return spools
       .filter((s) => s.internal_blasting_date || s.external_blasting_date)
@@ -164,7 +136,7 @@ const PaintingChartExport = {
 
   bayOutputRows(spools, dateField, dateLabel) {
     return spools
-      .filter((s) => s.bay_no && s[dateField])
+      .filter((s) => s[dateField])
       .map((s) => ({
         ...this.identity(s),
         "Bay No.": s.bay_no,
@@ -208,20 +180,14 @@ const PaintingChartExport = {
       button.onclick = () => this.exportRows(rows, label);
     };
 
-    wire("funnel", "Stage Completion Funnel", this.funnelRows(spools));
     wire("bottleneck", "Median Days per Stage Transition", this.bottleneckRows(spools));
     wire("histogram", "Completed Spools by Total Cycle Time", this.histogramRows(spools));
     wire("aging", "Open Spools by Age Since RFP", this.agingRows(spools));
     wire("trend", "Median Cycle Time by RFP Week", this.trendRows(spools));
 
-    wire("output-primer", "Primer Output", this.outputStageRows(spools, "primer_date", "Primer Date"));
-    wire("output-pickling", "Pickling Output", this.outputStageRows(spools, "pickling_date", "Pickling Date"));
-    wire("output-pdi_offer", "PDI Offer Output", this.outputStageRows(spools, "pdi_offer_date", "PDI Offer Date"));
-    wire("output-pdi_clearance", "PDI Clearance Output", this.outputStageRows(spools, "pdi_clearance_date", "PDI Clearance Date"));
     wire("output-blasting", "Internal vs External Blasting", this.blastingRows(spools));
 
     wire("project-insight", "Median Cycle Time by Project", this.insightRows(spools, (s) => ({})));
-    wire("material-insight", "Median Cycle Time by Material", this.insightRows(spools, (s) => ({ "Material": s.material })));
   },
 
   /** Output by Bay's export button depends on whichever process is currently selected on screen (PaintingCharts.bayOutputStage), so it's re-wired every time that chart re-renders - called from painting-charts.js -> renderBayOutputTrend(). */

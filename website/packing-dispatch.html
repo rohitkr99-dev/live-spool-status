@@ -31,7 +31,7 @@
 <link rel="stylesheet" href="vendor/css/dataTables.dataTables.min.css">
 <link rel="stylesheet" href="vendor/css/buttons.dataTables.min.css">
 
-<link rel="stylesheet" href="css/styles.css?v=20260921">
+<link rel="stylesheet" href="css/styles.css?v=20261222">
 <link rel="stylesheet" href="css/packing.css?v=20260920b">
 <link rel="stylesheet" href="css/studio.css?v=20261019">
 </head>
@@ -150,33 +150,26 @@
       <div class="charts-grid__head">
         <h3 data-i18n="common.overview">Overview</h3>
       </div>
-      <div class="chart-card">
-        <div class="chart-card__head">
-          <h3 data-i18n="packing.chartPackingStatus">Packing Status</h3>
-          <span class="chart-card__hint">Spool count by status, all projects</span>
-        </div>
-        <div class="chart-card__body"><canvas id="chart-status"></canvas></div>
-      </div>
-      <div class="chart-card chart-card--wide">
+      <div class="chart-card chart-card--full">
         <div class="chart-card__head">
           <h3 data-i18n="dashboard.chartProjectProgress">Project Progress</h3>
           <span class="chart-card__hint">Spool count by status, per project</span>
         </div>
-        <div class="chart-card__body"><canvas id="chart-project-status"></canvas></div>
+        <div class="chart-card__body" style="min-height:460px;"><canvas id="chart-project-status"></canvas></div>
       </div>
     </section>
 
     <!-- ============ PACKING / DISPATCH TRENDS ============ -->
     <section class="activity-charts-grid" aria-label="Packing and dispatch trends">
       <div class="charts-grid__head">
-        <h3 data-i18n="packing.chartPackingTrend">Packing Trend</h3>
+        <h3 data-i18n="packing.chartTrend">Packing &amp; Dispatch Trend</h3>
         <div style="display:flex; gap:12px; flex-wrap:wrap;">
-          <div class="activity-filter" id="packing-metric-filter" role="group" aria-label="Metric to plot">
+          <div class="activity-filter" id="trend-metric-filter" role="group" aria-label="Metric to plot">
             <button type="button" class="activity-filter__btn is-active" data-metric="count" data-i18n="common.spools">Spools</button>
             <button type="button" class="activity-filter__btn" data-metric="qty" data-i18n="packing.qtyPcs">Qty (pcs)</button>
             <button type="button" class="activity-filter__btn" data-metric="weight_mt" data-i18n="packing.weightMt">Weight (MT)</button>
           </div>
-          <div class="activity-filter" id="packing-period-filter" role="group" aria-label="Group by period">
+          <div class="activity-filter" id="trend-period-filter" role="group" aria-label="Group by period">
             <button type="button" class="activity-filter__btn" data-granularity="Day" data-i18n="common.day">Day</button>
             <button type="button" class="activity-filter__btn is-active" data-granularity="Week" data-i18n="common.week">Week</button>
             <button type="button" class="activity-filter__btn" data-granularity="Month" data-i18n="common.month">Month</button>
@@ -185,33 +178,10 @@
       </div>
       <div class="chart-card chart-card--full">
         <div class="chart-card__head">
-          <h3 data-i18n="packing.chartSpoolsPackedOverTime">Spools Packed Over Time</h3>
-          <span class="chart-card__hint" id="chart-packing-trend-hint">Spool count, by week, by Packing Date</span>
+          <h3 data-i18n="packing.chartPackedVsDispatched">Packed vs Dispatched Over Time</h3>
+          <span class="chart-card__hint" id="chart-trend-hint">Spool count, by week</span>
         </div>
-        <div class="chart-card__body"><canvas id="chart-packing-trend"></canvas></div>
-      </div>
-
-      <div class="charts-grid__head">
-        <h3 data-i18n="packing.chartDispatchTrend">Dispatch Trend</h3>
-        <div style="display:flex; gap:12px; flex-wrap:wrap;">
-          <div class="activity-filter" id="dispatch-metric-filter" role="group" aria-label="Metric to plot">
-            <button type="button" class="activity-filter__btn is-active" data-metric="count" data-i18n="common.spools">Spools</button>
-            <button type="button" class="activity-filter__btn" data-metric="qty" data-i18n="packing.qtyPcs">Qty (pcs)</button>
-            <button type="button" class="activity-filter__btn" data-metric="weight_mt" data-i18n="packing.weightMt">Weight (MT)</button>
-          </div>
-          <div class="activity-filter" id="dispatch-period-filter" role="group" aria-label="Group by period">
-            <button type="button" class="activity-filter__btn" data-granularity="Day" data-i18n="common.day">Day</button>
-            <button type="button" class="activity-filter__btn is-active" data-granularity="Week" data-i18n="common.week">Week</button>
-            <button type="button" class="activity-filter__btn" data-granularity="Month" data-i18n="common.month">Month</button>
-          </div>
-        </div>
-      </div>
-      <div class="chart-card chart-card--full">
-        <div class="chart-card__head">
-          <h3 data-i18n="packing.chartSpoolsDispatchedOverTime">Spools Dispatched Over Time</h3>
-          <span class="chart-card__hint" id="chart-dispatch-trend-hint">Spool count, by week, by Dispatched Date</span>
-        </div>
-        <div class="chart-card__body"><canvas id="chart-dispatch-trend"></canvas></div>
+        <div class="chart-card__body"><canvas id="chart-trend"></canvas></div>
       </div>
     </section>
 
@@ -352,7 +322,7 @@
      guaranteed to fetch the fresh copy instead of a cached one. -->
 
 <script src="js/user-menu.js?v=20260920b"></script>
-<script src="js/i18n.js?v=20260922"></script>
+<script src="js/i18n.js?v=20261222"></script>
 
 <script src="vendor/jquery.min.js"></script>
 <script src="vendor/dataTables.min.js"></script>
@@ -377,10 +347,10 @@
   };
 </script>
 <script src="js/chartTheme.js?v=20260920b"></script>
-<script src="js/studio-theme.js?v=20261019"></script>
+<script src="js/studio-theme.js?v=20261222"></script>
 <script src="js/packing-data.js?v=20260921"></script>
 <script src="js/packing-kpi.js?v=20260729"></script>
-<script src="js/packing-charts.js?v=20260921"></script>
+<script src="js/packing-charts.js?v=20261222"></script>
 <script src="js/packing-tables.js?v=20260729"></script>
 <script src="js/packing-app.js?v=20260921"></script>
 <script src="js/packing-pdfExport.js?v=20260729"></script>

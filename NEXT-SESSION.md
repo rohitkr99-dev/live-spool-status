@@ -9,6 +9,10 @@ I'm continuing work on my `rohitkr99-dev/live-spool-status` repo (the DEE Piping
 ## Fit-Up Balance DB from Line History joints (2026-12-17) - LIVE (PR 38 merged, 3c656b9; synced; live bundle checked: 652 planned spools / 12,144 DB; 692 / 13,234 with not-planned)
 Rule and details: CHANGELOG 2026-12-17. In short: spool in Line History -> balance = joint size over joint rows with fit-up, welding RR and FRun dates all blank; otherwise the old Fit-Up DB rule. Size = "Icd Size" until the person adds "Joint Inch Dia" to the sheet (picked up automatically). WHEN THEY SAY IT IS THERE: after a sync, check the header is spelled "Joint Inch Dia" and that the figures changed as expected. Group Performance plan view was aligned next (section below).
 
+## Fewer charts (2026-12-22) - PR OPEN, NOT MERGED (branch declutter-charts)
+66 -> 42 charts; what went and what was combined is in CHANGELOG 2026-12-22. Merge only on the person's go-ahead, then run "Sync from Google Drive" (Painting's Output by Bay gets its "No bay" group from the pipeline) and check the live pages.
+OPEN QUESTION: does "Handover By Material" (Production, Material Handover) stay? A picture was sent to the person. Thai wording of the new labels is a suggestion.
+
 ## Licence (2026-12-22) - LIVE: "All rights reserved" (was MIT), asked for by the owner. Do not put a permissive licence back.
 
 ## MNA / Hold spools in the Hold box (2026-12-17) - LIVE (PR 40 merged; synced and deployed; live bundle checked)

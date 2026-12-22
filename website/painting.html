@@ -26,7 +26,7 @@
 <link rel="stylesheet" href="vendor/css/dataTables.dataTables.min.css">
 <link rel="stylesheet" href="vendor/css/buttons.dataTables.min.css">
 
-<link rel="stylesheet" href="css/styles.css?v=20260921">
+<link rel="stylesheet" href="css/styles.css?v=20261222">
 <link rel="stylesheet" href="css/painting.css?v=20260921">
 <link rel="stylesheet" href="css/studio.css?v=20261019">
 </head>
@@ -161,15 +161,7 @@
       <div class="charts-grid__head">
         <h3 data-i18n="painting.stageFunnelHeading">Where Spools Are Getting Stuck</h3>
       </div>
-      <div class="chart-card chart-card--wide">
-        <div class="chart-card__head">
-          <h3 data-i18n="painting.chartFunnel">Stage Completion Funnel</h3>
-          <span class="chart-card__hint">% done, of spools the stage actually applies to - not every spool needs every process</span>
-          <button type="button" class="btn-export" data-chart-export="funnel">Export to Excel</button>
-        </div>
-        <div class="chart-card__body"><canvas id="chart-funnel"></canvas></div>
-      </div>
-      <div class="chart-card chart-card--wide">
+      <div class="chart-card chart-card--full">
         <div class="chart-card__head">
           <h3 data-i18n="painting.chartBottleneck">Median Days per Stage Transition</h3>
           <span class="chart-card__hint">Which segment eats the most time · dashed line = 4-day total ideal</span>
@@ -242,38 +234,6 @@
         </div>
         <div class="chart-card__body"><canvas id="chart-output-blasting"></canvas></div>
       </div>
-      <div class="chart-card">
-        <div class="chart-card__head">
-          <h3 data-i18n="painting.chartPrimer">Primer</h3>
-          <span class="chart-card__hint" id="chart-output-primer-hint">Spool count, by week</span>
-          <button type="button" class="btn-export" data-chart-export="output-primer">Export to Excel</button>
-        </div>
-        <div class="chart-card__body"><canvas id="chart-output-primer"></canvas></div>
-      </div>
-      <div class="chart-card">
-        <div class="chart-card__head">
-          <h3 data-i18n="painting.chartPickling">Pickling</h3>
-          <span class="chart-card__hint" id="chart-output-pickling-hint">Spool count, by week</span>
-          <button type="button" class="btn-export" data-chart-export="output-pickling">Export to Excel</button>
-        </div>
-        <div class="chart-card__body"><canvas id="chart-output-pickling"></canvas></div>
-      </div>
-      <div class="chart-card">
-        <div class="chart-card__head">
-          <h3 data-i18n="painting.chartPdiOffer">PDI Offer</h3>
-          <span class="chart-card__hint" id="chart-output-pdi_offer-hint">Spool count, by week</span>
-          <button type="button" class="btn-export" data-chart-export="output-pdi_offer">Export to Excel</button>
-        </div>
-        <div class="chart-card__body"><canvas id="chart-output-pdi_offer"></canvas></div>
-      </div>
-      <div class="chart-card">
-        <div class="chart-card__head">
-          <h3 data-i18n="painting.chartPdiClearance">PDI Clearance</h3>
-          <span class="chart-card__hint" id="chart-output-pdi_clearance-hint">Spool count, by week</span>
-          <button type="button" class="btn-export" data-chart-export="output-pdi_clearance">Export to Excel</button>
-        </div>
-        <div class="chart-card__body"><canvas id="chart-output-pdi_clearance"></canvas></div>
-      </div>
     </section>
 
     <!-- ============ OUTPUT BY BAY ============ -->
@@ -303,7 +263,7 @@
       <div class="chart-card chart-card--full">
         <div class="chart-card__head">
           <h3 data-i18n="painting.outputByBay">Output by Bay</h3>
-          <span class="chart-card__hint" id="chart-bay-output-hint">Spool count, by week — compares Bay-4 vs Bay-6 vs Bay-6 Auto</span>
+          <span class="chart-card__hint" id="chart-bay-output-hint">Spool count, by week</span>
           <button type="button" class="btn-export" data-chart-export="bay-output">Export to Excel</button>
         </div>
         <div class="chart-card__body"><canvas id="chart-bay-output"></canvas></div>
@@ -315,21 +275,13 @@
       <div class="charts-grid__head">
         <h3 data-i18n="painting.moreInsights">More Insights</h3>
       </div>
-      <div class="chart-card chart-card--wide">
+      <div class="chart-card chart-card--full">
         <div class="chart-card__head">
           <h3 data-i18n="painting.chartCycleByProject">Median Cycle Time by Project</h3>
           <span class="chart-card__hint">RFP → PDI Clearance, completed spools only · red = past the ideal</span>
           <button type="button" class="btn-export" data-chart-export="project-insight">Export to Excel</button>
         </div>
         <div class="chart-card__body"><canvas id="chart-project-insight"></canvas></div>
-      </div>
-      <div class="chart-card chart-card--wide">
-        <div class="chart-card__head">
-          <h3 data-i18n="painting.chartCycleByMaterial">Median Cycle Time by Material</h3>
-          <span class="chart-card__hint">Stainless (pickling route) vs. carbon/alloy steel (blasted &amp; painted)</span>
-          <button type="button" class="btn-export" data-chart-export="material-insight">Export to Excel</button>
-        </div>
-        <div class="chart-card__body"><canvas id="chart-material-insight"></canvas></div>
       </div>
     </section>
 
@@ -525,7 +477,7 @@
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="js/user-menu.js?v=20260920b"></script>
-<script src="js/i18n.js?v=20260922"></script>
+<script src="js/i18n.js?v=20261222"></script>
 
 <script src="vendor/jquery.min.js"></script>
 <script src="vendor/dataTables.min.js"></script>
@@ -537,7 +489,7 @@
 <script src="vendor/jspdf.umd.min.js"></script>
 <script src="vendor/xlsx.core.min.js"></script>
 
-<script src="js/painting-config.js?v=20260920b"></script>
+<script src="js/painting-config.js?v=20261222"></script>
 <script>
   const SPOOL_STATUS_CONFIG = {
     chartGridColor: "rgba(23, 21, 43, 0.08)",
@@ -550,12 +502,12 @@
 <script src="js/studio-theme.js?v=20261019"></script>
 <script src="js/painting-data.js?v=20260921"></script>
 <script src="js/painting-kpi.js?v=20260903"></script>
-<script src="js/painting-charts.js?v=20260907c"></script>
+<script src="js/painting-charts.js?v=20261222"></script>
 <script src="js/painting-pendingWork.js?v=20260905"></script>
 <script src="js/painting-tables.js?v=20260903"></script>
 <script src="js/painting-app.js?v=20260921"></script>
 <script src="js/painting-pdfExport.js?v=20260904"></script>
-<script src="js/painting-chartExport.js?v=20260905b"></script>
+<script src="js/painting-chartExport.js?v=20261222"></script>
 
 </body>
 </html>

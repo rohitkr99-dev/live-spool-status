@@ -7,7 +7,7 @@
  *
  * Must load after the Chart.js vendor script and after config.js
  * (reads SPOOL_STATUS_CONFIG for the palette), and before any file
- * that constructs a Chart instance (charts.js, stageThroughput.js,
+ * that constructs a Chart instance (charts.js,
  * stageAgeing.js).
  */
 
@@ -83,8 +83,7 @@
   // and forget to opt out: charts.js (chart-project, chart-weekly),
   // production-charts.js (chart-delayed-by-project, chart-mh-
   // weekly-first-time), stageAgeing.js (chart-stage-ageing-dist),
-  // stageThroughput.js (chart-stage-throughput), packing-charts.js
-  // (chart-project-status).
+  // packing-charts.js (chart-project-status).
   if (typeof ChartDataLabels !== "undefined") {
 
     Chart.register(ChartDataLabels);
@@ -158,7 +157,7 @@
   // BI-tool" chart finish requested alongside the brand refresh).
   // Every bar dataset on this dashboard sets a single flat hex (or
   // an array of them, for per-category palettes) - see charts.js /
-  // stageAgeing.js / stageThroughput.js. Rather than edit each of
+  // stageAgeing.js. Rather than edit each of
   // those files, this plugin intercepts the resolved colour once
   // per render and swaps it for a matching two-stop gradient, plus
   // a soft drop shadow behind every bar. Treemap cells (which use a

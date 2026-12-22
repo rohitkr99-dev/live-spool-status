@@ -29,7 +29,7 @@
 <link rel="stylesheet" href="vendor/css/dataTables.dataTables.min.css">
 <link rel="stylesheet" href="vendor/css/buttons.dataTables.min.css">
 
-<link rel="stylesheet" href="css/styles.css?v=20261116">
+<link rel="stylesheet" href="css/styles.css?v=20261222">
 <link rel="stylesheet" href="css/studio.css?v=20261116">
 </head>
 <body>
@@ -222,42 +222,6 @@
           <span class="chart-card__hint">Surface Area Out, by <span id="activity-hint-painting">week</span></span>
         </div>
         <div class="chart-card__body"><canvas id="chart-activity-painting"></canvas></div>
-      </div>
-    </section>
-
-    <!-- ============ STAGE THROUGHPUT ============ -->
-    <section class="stage-throughput-section" aria-label="Stage throughput dashboard">
-      <div class="charts-grid__head">
-        <div>
-          <span class="section-eyebrow" data-i18n="dashboard.stageThroughputEyebrow">All 7 Stages, In Sequence</span>
-          <h3 data-i18n="dashboard.stageThroughputHeading">Stage Throughput</h3>
-        </div>
-        <div class="stage-throughput-controls">
-          <div class="stage-throughput-control">
-            <span class="stage-throughput-control__label" data-i18n="common.metric">Metric</span>
-            <div class="activity-filter" id="throughput-metric-filter" role="group" aria-label="Metric to plot">
-              <button type="button" class="activity-filter__btn is-active" data-metric="count" data-i18n="common.spools">Spools</button>
-              <button type="button" class="activity-filter__btn" data-metric="Inch Dia" data-i18n="common.inchDia">Inch Dia</button>
-              <button type="button" class="activity-filter__btn" data-metric="Surface Area Out" data-i18n="common.surfaceArea">Surface Area</button>
-              <button type="button" class="activity-filter__btn" data-metric="Total Wt." data-i18n="common.totalWt">Total Wt.</button>
-            </div>
-          </div>
-          <div class="stage-throughput-control">
-            <span class="stage-throughput-control__label" data-i18n="common.period">Period</span>
-            <div class="activity-filter" id="throughput-period-filter" role="group" aria-label="Group by period">
-              <button type="button" class="activity-filter__btn" data-granularity="Day" data-i18n="common.day">Day</button>
-              <button type="button" class="activity-filter__btn is-active" data-granularity="Week" data-i18n="common.week">Week</button>
-              <button type="button" class="activity-filter__btn" data-granularity="Month" data-i18n="common.month">Month</button>
-            </div>
-          </div>
-        </div>
-      </div>
-      <div class="chart-card chart-card--wide">
-        <div class="chart-card__head">
-          <h3 data-i18n="dashboard.chartSpoolsByStage">Spools by Stage</h3>
-          <span class="chart-card__hint" id="throughput-hint">Spool count, by week, per stage completion date</span>
-        </div>
-        <div class="chart-card__body"><canvas id="chart-stage-throughput"></canvas></div>
       </div>
     </section>
 
@@ -512,7 +476,7 @@
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="js/user-menu.js?v=20260920b"></script>
-<script src="js/i18n.js?v=20261116"></script>
+<script src="js/i18n.js?v=20261222"></script>
 
 <script src="vendor/jquery.min.js"></script>
 <script src="vendor/dataTables.min.js"></script>
@@ -534,10 +498,9 @@
 <script src="js/charts.js?v=20260924"></script>
 <script src="js/scurve.js?v=20260826"></script>
 <script src="js/materialHold.js?v=20260826"></script>
-<script src="js/stageThroughput.js?v=20260826"></script>
 <script src="js/stageAgeing.js?v=20260920b"></script>
 <script src="js/tables.js?v=20261016"></script>
-<script src="js/app.js?v=20261016b"></script>
+<script src="js/app.js?v=20261222"></script>
 <script src="js/pdfExport.js?v=20260826"></script>
 <script src="js/combinedPdfExport.js?v=20260904"></script>
 

@@ -241,13 +241,13 @@ def _canonical_bay(raw: str | None) -> str | None:
     "BAY-6"/"Bay-6". Upper-cased here so they group together. "NA"
     (559 rows) means no bay was assigned for that spool - reported as
     None (not applicable), same convention as every other not-
-    applicable field in this module, so it's excluded from
-    build_bay_output_trend() rather than shown as a fake fourth bay.
+    applicable field in this module; build_bay_output_trend() counts it
+    under NO_BAY. "0" is treated the same (2026-12-22).
     """
     if not raw:
         return None
     text = raw.strip().upper()
-    if text in {"NA", "N/A", ""}:
+    if text in {"NA", "N/A", "0", ""}:
         return None
     return text
 
@@ -702,16 +702,19 @@ def build_blasting_output_trend(merged: list[dict]) -> dict:
     }
 
 
+NO_BAY = "No bay"
+
+
 def _group_output_by_bay(merged: list[dict], date_field: str, bays: list[str]) -> dict:
-    """Same grouping as _group_output(), plus a per-bay split within each period - a spool with no bay assigned (see _canonical_bay()) is simply left out, same as a spool with no date for that stage."""
+    """Same grouping as _group_output(), plus a per-bay split within each period - a spool with no bay assigned (see _canonical_bay()) counts under NO_BAY, so the bays add up to the process total."""
     daily: dict[str, dict] = {}
     weekly: dict[str, dict] = {}
     monthly: dict[str, dict] = {}
 
     for r in merged:
-        bay = r.get("bay_no")
+        bay = r.get("bay_no") or NO_BAY
         iso = r.get(date_field)
-        if not bay or not iso:
+        if not iso:
             continue
         d = _d(iso)
         day_key, week_key, month_key = _period_keys(d)
@@ -740,9 +743,12 @@ def build_bay_output_trend(merged: list[dict]) -> dict:
     Bay-6 Auto) per day/week/month, one process at a time - same 6
     processes as build_stage_output_trend(), just split by bay instead
     of totalled. `bays` is the sorted list of bays actually present, so
-    the frontend can build one dataset per bay without hardcoding names.
+    the frontend can build one dataset per bay without hardcoding names;
+    NO_BAY comes last when a dated spool has no bay.
     """
     bays = sorted({r["bay_no"] for r in merged if r.get("bay_no")})
+    if any(not r.get("bay_no") and any(r.get(field) for field, _key, _label in OUTPUT_TREND_STAGES) for r in merged):
+        bays.append(NO_BAY)
     stages = {}
     for field, key, _label in OUTPUT_TREND_STAGES:
         grouped = _group_output_by_bay(merged, field, bays)

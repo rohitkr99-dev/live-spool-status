@@ -10,36 +10,30 @@
  * delayed flag) is still 100% computed in Python - see
  * src/production/.
  *
- * Deliberately no stacked bars anywhere EXCEPT the Delayed vs. In
- * Time by Project chart, per the project owner's instruction -
- * stacking target-vs-actual would hide exactly the comparison those
- * charts exist to show, but Delayed/On Time genuinely is a part-of-
- * whole split per project, which is what stacking is for.
+ * Target-vs-actual charts are grouped, never stacked (stacking would
+ * hide the comparison). Stacked only where the parts make a whole:
+ * Delayed vs. In Time by Project and Backlog by Operation.
  *
  * Charts:
- *   1. chart-category-pie      Spool count/metric by category
- *                              (horizontal bar, largest first)
- *   2. chart-delayed-by-project  Delayed vs. In Time spool count per
- *                              project (stacked bar) - unreleased
- *                              spools never reach this dashboard at
- *                              all (excluded in src/production/ageing.py)
- *   3-8. chart-stage-<key>     Target vs. Actual days per stage,
- *                              one chart per category (grouped bar)
- *   9. chart-ideal-vs-actual   Target vs. Actual total cycle time,
- *                              every category side by side (grouped bar)
+ *   chart-category-pie        Spool count/metric by category (bar)
+ *   chart-ideal-vs-actual     Target vs. actual total days, per category
+ *   chart-delayed-by-project  Delayed vs. In Time spools per project
+ *   chart-backlog             Spools at each operation, by days late
+ *   chart-stage-ageing        Target vs. actual days per stage, for the
+ *                             category picked above the chart
  *
- *   Material Handover section (independent of the metric/Project
- *   filters above - it's a separate source workbook, see
- *   src/production/material_handover.py):
- *   10. chart-mh-status        Handed Over vs. Pending/On Hold (donut)
- *   11. chart-mh-pending       Top pending/hold reasons (horizontal bar)
- *   13. chart-mh-material      Item count by material group (bar)
- *   14. chart-mh-trend         Handover volume by month (bar)
+ *   Material Handover (own source workbook, not affected by the metric
+ *   and Project filters - see src/production/material_handover.py):
+ *   chart-mh-weekly-inch-dia, chart-mh-timeliness,
+ *   chart-mh-weekly-first-time, chart-mh-material
  */
 
 const ProductionCharts = {
 
   instances: {},
+
+  // Category shown in the Stage-wise Ageing chart.
+  stageCategory: "le8_cs_ss",
 
   // Matches website/js/charts.js -> SpoolCharts.chartFont exactly, so
   // every bar chart's axis ticks/legend/tooltip text look identical
@@ -66,11 +60,9 @@ const ProductionCharts = {
 
     this.renderCategoryPie(distribution, metric);
     this.renderDelayedByProject(delayedByProject);
-    this.renderStageCharts(stageAgeing, store.categories, metric);
+    this.renderStageChart(stageAgeing, metric);
     this.renderIdealVsActual(idealVsActual, metric);
     this.renderBacklogCharts(store.backlog, metric);
-    this.renderHoldByProjectStage(store.holdByProjectStage);
-    this.renderReworkByProjectStage(store.reworkByProjectStage);
     this.renderMaterialHandover(store.materialHandover);
 
     document.getElementById("chart-spool-count-note").textContent =
@@ -261,81 +253,99 @@ const ProductionCharts = {
     });
   },
 
-  renderStageCharts(stageAgeing, categories, metric) {
-    (categories || []).forEach((cat) => {
-      const canvasId = `chart-stage-${cat.key}`;
-      const ctx = this._ctx(canvasId);
-      const catData = stageAgeing ? stageAgeing[cat.key] : null;
-      if (!ctx || !catData) return;
+  // One chart; the buttons above it pick the category (2026-12-22; was
+  // one chart per category).
+  renderStageChart(stageAgeing, metric) {
+    const filter = document.getElementById("stage-category-filter");
+    const ctx = this._ctx("chart-stage-ageing");
+    if (!filter || !ctx) return;
 
-      const stages = catData.stages || [];
-      const labels = stages.map((s) => s.label);
-      const targetData = stages.map((s) => s.target_days);
-      const actualData = stages.map((s) => s.avg_actual_days);
-      const color = PRODUCTION_CONFIG.categoryColor[cat.key] || PRODUCTION_CONFIG.actualColor;
+    filter.querySelectorAll("[data-category]").forEach((button) => {
+      const active = button.dataset.category === this.stageCategory;
+      button.classList.toggle("is-active", active);
+      button.setAttribute("aria-pressed", String(active));
+      if (active) document.getElementById("stage-category-title").textContent = button.textContent;
+      button.onclick = () => {
+        this.stageCategory = button.dataset.category;
+        this.renderStageChart(stageAgeing, metric);
+      };
+    });
 
-      const actualLabel = metric.key === "spool_count"
-        ? "Actual avg. (spools that reached this stage)"
-        : `Actual avg., weighted by ${metric.label}`;
+    if (this.instances.stageAgeing) this.instances.stageAgeing.destroy();
+    delete this.instances.stageAgeing;
 
-      this.instances[canvasId] = new Chart(ctx, {
-        type: "bar",
-        data: {
-          labels,
-          datasets: [
-            {
-              label: "Target (days from Planned Start)",
-              data: targetData,
-              backgroundColor: PRODUCTION_CONFIG.targetColor,
-              borderRadius: 3,
-            },
-            {
-              label: actualLabel,
-              data: actualData,
-              backgroundColor: color,
-              borderRadius: 3,
-            },
-          ],
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          scales: {
-            x: {
-              grid: { display: false },
-              ticks: { font: { family: "IBM Plex Mono, monospace", size: 10 }, maxRotation: 0, autoSkip: true },
-            },
-            y: {
-              beginAtZero: true,
-              grid: { display: false },
-              ticks: { font: this.chartFont },
-              title: { display: true, text: "Days from Planned Start", font: this.chartFont },
-            },
+    const key = this.stageCategory;
+    const catData = stageAgeing ? stageAgeing[key] : null;
+    if (!catData) return;
+
+    const stages = catData.stages || [];
+    const labels = stages.map((s) => s.label);
+    const targetData = stages.map((s) => s.target_days);
+    const actualData = stages.map((s) => s.avg_actual_days);
+    const color = PRODUCTION_CONFIG.categoryColor[key] || PRODUCTION_CONFIG.actualColor;
+
+    const actualLabel = metric.key === "spool_count"
+      ? "Actual avg. (spools that reached this stage)"
+      : `Actual avg., weighted by ${metric.label}`;
+
+    this.instances.stageAgeing = new Chart(ctx, {
+      type: "bar",
+      data: {
+        labels,
+        datasets: [
+          {
+            label: "Target (days from Planned Start)",
+            data: targetData,
+            backgroundColor: PRODUCTION_CONFIG.targetColor,
+            borderRadius: 3,
           },
-          plugins: {
-            legend: { position: "top", align: "end", labels: { font: this.chartFont, boxWidth: 10, usePointStyle: true, pointStyle: "circle" } },
-            tooltip: {
-              titleFont: this.chartFont,
-              bodyFont: this.chartFont,
-              callbacks: {
-                afterBody(items) {
-                  const stage = stages[items[0].dataIndex];
-                  const lines = [`Reached so far: ${stage.reached_count} spool(s)`];
-                  if (stage.pending_count) {
-                    lines.push(
-                      `Still short of this stage: ${stage.pending_count} spool(s)` +
-                      (stage.avg_pending_age_days != null
-                        ? `, avg. age ${stage.avg_pending_age_days}d`
-                        : "")
-                    );
-                  }
-                  return lines;
-                },
+          {
+            label: actualLabel,
+            data: actualData,
+            backgroundColor: color,
+            borderRadius: 3,
+          },
+        ],
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        scales: {
+          x: {
+            grid: { display: false },
+            ticks: { font: { family: "IBM Plex Mono, monospace", size: 10 }, maxRotation: 0, autoSkip: true },
+          },
+          y: {
+            beginAtZero: true,
+            grace: "12%",
+            grid: { display: false },
+            ticks: { font: this.chartFont },
+            title: { display: true, text: "Days from Planned Start", font: this.chartFont },
+          },
+        },
+        plugins: {
+          legend: { position: "top", align: "end", labels: { font: this.chartFont, boxWidth: 10, usePointStyle: true, pointStyle: "circle" } },
+          tooltip: {
+            titleFont: this.chartFont,
+            bodyFont: this.chartFont,
+            callbacks: {
+              afterBody(items) {
+                const stage = stages[items[0].dataIndex];
+                const lines = [`Reached so far: ${stage.reached_count} spool(s)`];
+                if (stage.pending_count) {
+                  lines.push(
+                    `Still short of this stage: ${stage.pending_count} spool(s)` +
+                    (stage.avg_pending_age_days != null
+                      ? `, avg. age ${stage.avg_pending_age_days}d`
+                      : "")
+                  );
+                }
+                return lines;
               },
             },
           },
         },
-      });
+      },
     });
   },
 
@@ -432,13 +442,48 @@ const ProductionCharts = {
 
     const metricField = metric.field || "spool_count";
 
-    for (const stageKey of Object.keys(backlog)) {
-      this.renderBacklogChart(
-        `chart-backlog-${stageKey}`,
-        backlog[stageKey],
-        metricField,
-        metric.label
-      );
+    // One bar per operation, split by days late (2026-12-22; was one
+    // chart per operation).
+    const ctx = this._ctx("chart-backlog");
+    const stages = Object.values(backlog).filter((stage) => stage && stage.buckets);
+    if (ctx && stages.length) {
+      const operationLabel = (stage) => (stage.label === "Packed" ? "Packing" : stage.label);
+      this.instances.backlog = new Chart(ctx, {
+        type: "bar",
+        data: {
+          labels: stages.map(operationLabel),
+          datasets: stages[0].buckets.map(({ bucket }) => ({
+            label: bucket,
+            data: stages.map((stage) => stage.buckets.find((b) => b.bucket === bucket)?.[metricField] ?? 0),
+            backgroundColor: PRODUCTION_CONFIG.backlogBucketColor[bucket] || PRODUCTION_CONFIG.mhNeutralColor,
+            maxBarThickness: 90,
+          })),
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: "index", intersect: false },
+          plugins: {
+            datalabels: { anchor: "center", align: "center", offset: 0, color: "#FFFFFF" },
+            legend: { position: "top", align: "end", labels: { font: this.chartFont, boxWidth: 10, usePointStyle: true, pointStyle: "circle" } },
+            tooltip: {
+              titleFont: this.chartFont,
+              bodyFont: this.chartFont,
+              callbacks: { label: (item) => ` ${item.dataset.label}: ${Number(item.raw).toLocaleString()}` },
+            },
+          },
+          scales: {
+            x: { stacked: true, grid: { display: false }, ticks: { font: this.chartFont } },
+            y: {
+              stacked: true,
+              beginAtZero: true,
+              grid: { display: false },
+              ticks: { font: this.chartFont, precision: 0 },
+              title: { display: true, text: metric.label, font: this.chartFont },
+            },
+          },
+        },
+      });
     }
 
     this.wireBacklogExportButtons(backlog);
@@ -487,190 +532,6 @@ const ProductionCharts = {
     XLSX.writeFile(workbook, `${safeLabel} - ${dateStamp}.xlsx`);
   },
 
-  renderBacklogChart(canvasId, stageBacklog, metricField, metricLabel) {
-    const ctx = this._ctx(canvasId);
-    if (!ctx || !stageBacklog || !stageBacklog.buckets) return;
-
-    const buckets = stageBacklog.buckets;
-    const labels = buckets.map((b) => b.bucket);
-    const data = buckets.map((b) => b[metricField] ?? 0);
-    const colors = buckets.map(
-      (b) => PRODUCTION_CONFIG.backlogBucketColor[b.bucket] || PRODUCTION_CONFIG.mhNeutralColor
-    );
-
-    this.instances[canvasId] = new Chart(ctx, {
-      type: "bar",
-      data: {
-        labels,
-        datasets: [{
-          label: metricLabel,
-          data,
-          backgroundColor: colors,
-          borderRadius: 4,
-        }],
-      },
-      options: {
-        responsive: true,
-        maintainAspectRatio: false,
-        plugins: {
-          legend: { display: false },
-          tooltip: {
-            callbacks: {
-              label: (item) => ` ${metricLabel}: ${Number(item.raw).toLocaleString()}`,
-            },
-          },
-        },
-        scales: {
-          x: {
-            grid: { display: false },
-            ticks: { font: this.chartFont },
-          },
-          y: {
-            beginAtZero: true,
-            grid: { display: false },
-            ticks: { font: this.chartFont, precision: 0 },
-            title: { display: true, text: metricLabel, font: this.chartFont },
-          },
-        },
-      },
-    });
-  },
-
-  /**
-   * "Currently on Hold, by Project and stage" (2026-08-21, given by
-   * the person: "insert a separate chart for only Hold spools,
-   * where we can show Project wise stage wise current Hold
-   * quantity"). Source: store.holdByProjectStage, a
-   * {project: {stageLabel: count}} cross-tab
-   * (src/summary.py / src/production/summary.py ->
-   * build_hold_by_project_stage()) - the exact population every
-   * other backlog chart on this dashboard now excludes (see
-   * renderBacklogChart above / src/production/backlog.py).
-   * Stacked bar, one segment per stage, so a project with Holds at
-   * several stages at once is still readable at a glance.
-   */
-  renderHoldByProjectStage(holdByProjectStage) {
-    const ctx = this._ctx("chart-hold-by-project-stage");
-    const wrapper = document.getElementById("chart-hold-by-project-stage-wrapper");
-    const emptyNote = document.getElementById("chart-hold-by-project-stage-empty");
-    if (!ctx) return;
-
-    const projects = Object.keys(holdByProjectStage || {});
-    if (!projects.length) {
-      if (wrapper) wrapper.style.display = "none";
-      if (emptyNote) emptyNote.style.display = "block";
-      return;
-    }
-    if (wrapper) wrapper.style.display = "";
-    if (emptyNote) emptyNote.style.display = "none";
-
-    const stagePalette = Object.values(PRODUCTION_CONFIG.categoryColor);
-    const stageLabels = [...new Set(
-      projects.flatMap((project) => Object.keys(holdByProjectStage[project]))
-    )];
-
-    const datasets = stageLabels.map((stageLabel, index) => ({
-      label: stageLabel,
-      data: projects.map((project) => holdByProjectStage[project][stageLabel] || 0),
-      backgroundColor: stagePalette[index % stagePalette.length],
-      borderRadius: 2,
-    }));
-
-    this.instances.holdByProjectStage = new Chart(ctx, {
-      type: "bar",
-      data: { labels: projects, datasets },
-      options: {
-        responsive: true,
-        maintainAspectRatio: false,
-        plugins: {
-          datalabels: { display: false },
-          legend: { position: "top", align: "end", labels: { font: this.chartFont, boxWidth: 10, usePointStyle: true, pointStyle: "circle" } },
-          tooltip: { titleFont: this.chartFont, bodyFont: this.chartFont },
-        },
-        scales: {
-          x: {
-            stacked: true,
-            grid: { display: false },
-            ticks: { font: { family: "IBM Plex Mono, monospace", size: 10 }, maxRotation: 0, autoSkip: true },
-          },
-          y: {
-            stacked: true,
-            beginAtZero: true,
-            ticks: { font: this.chartFont, precision: 0 },
-            grid: { display: false },
-            title: { display: true, text: "Spool count currently on Hold", font: this.chartFont },
-          },
-        },
-      },
-    });
-  },
-
-  /**
-   * "Currently in Rework, by Project and stage" (2026-09-03) - same
-   * shape and same reasoning as renderHoldByProjectStage() above, for
-   * the population src/production/backlog.py now ALSO excludes from
-   * every backlog chart (rework_latest_status === "Rework"). Kept as
-   * its own chart rather than merged into the Hold one - Hold and
-   * Rework are deliberately kept distinguishable everywhere else in
-   * this codebase (REWORK_LATEST_STATUS), and this is exactly where
-   * a person would want to know which one a spool is blocked by.
-   */
-  renderReworkByProjectStage(reworkByProjectStage) {
-    const ctx = this._ctx("chart-rework-by-project-stage");
-    const wrapper = document.getElementById("chart-rework-by-project-stage-wrapper");
-    const emptyNote = document.getElementById("chart-rework-by-project-stage-empty");
-    if (!ctx) return;
-
-    const projects = Object.keys(reworkByProjectStage || {});
-    if (!projects.length) {
-      if (wrapper) wrapper.style.display = "none";
-      if (emptyNote) emptyNote.style.display = "block";
-      return;
-    }
-    if (wrapper) wrapper.style.display = "";
-    if (emptyNote) emptyNote.style.display = "none";
-
-    const stagePalette = Object.values(PRODUCTION_CONFIG.categoryColor);
-    const stageLabels = [...new Set(
-      projects.flatMap((project) => Object.keys(reworkByProjectStage[project]))
-    )];
-
-    const datasets = stageLabels.map((stageLabel, index) => ({
-      label: stageLabel,
-      data: projects.map((project) => reworkByProjectStage[project][stageLabel] || 0),
-      backgroundColor: stagePalette[index % stagePalette.length],
-      borderRadius: 2,
-    }));
-
-    this.instances.reworkByProjectStage = new Chart(ctx, {
-      type: "bar",
-      data: { labels: projects, datasets },
-      options: {
-        responsive: true,
-        maintainAspectRatio: false,
-        plugins: {
-          datalabels: { display: false },
-          legend: { position: "top", align: "end", labels: { font: this.chartFont, boxWidth: 10, usePointStyle: true, pointStyle: "circle" } },
-          tooltip: { titleFont: this.chartFont, bodyFont: this.chartFont },
-        },
-        scales: {
-          x: {
-            stacked: true,
-            grid: { display: false },
-            ticks: { font: { family: "IBM Plex Mono, monospace", size: 10 }, maxRotation: 0, autoSkip: true },
-          },
-          y: {
-            stacked: true,
-            beginAtZero: true,
-            ticks: { font: this.chartFont, precision: 0 },
-            grid: { display: false },
-            title: { display: true, text: "Spool count currently in Rework", font: this.chartFont },
-          },
-        },
-      },
-    });
-  },
-
   renderMaterialHandover(materialHandover) {
     const section = document.getElementById("material-handover-section");
     if (!section) return;
@@ -693,19 +554,10 @@ const ProductionCharts = {
     this._setText("mh-kpi-resolved", `${kpis.resolved_pct ?? 0}%`);
     this._setText("mh-kpi-pending", (kpis.pending_count ?? 0).toLocaleString());
     this._setText("mh-kpi-hold-reasons", (kpis.distinct_pending_reasons ?? 0).toLocaleString());
+    this._setText("mh-kpi-hold-reason-names",
+      (materialHandover.pending_breakdown || []).slice(0, 3).map((r) => `${r.label}: ${r.value.toLocaleString()}`).join(", "));
 
-    this.renderMHStatus(materialHandover.status_overview);
-    this.renderMHBar("chart-mh-pending", materialHandover.pending_breakdown, {
-      indexAxis: "y",
-      color: PRODUCTION_CONFIG.mhPendingColor,
-      axisTitle: "Items",
-    });
     this.renderMHBar("chart-mh-material", materialHandover.material_breakdown, {
-      color: PRODUCTION_CONFIG.actualColor,
-      axisTitle: "Items",
-    });
-    this.renderMHTimeSeriesBar("chart-mh-trend", materialHandover.monthly_trend, {
-      label: "Handover activity",
       color: PRODUCTION_CONFIG.actualColor,
       axisTitle: "Items",
     });
@@ -723,81 +575,11 @@ const ProductionCharts = {
       materialHandover.timeliness_unmatched_count
     );
     this.renderMHWeeklyFirstTimeSplit(materialHandover.weekly_first_time_split);
-    this.renderMHFirstPassYield(materialHandover.weekly_first_pass_yield);
   },
 
   _setText(id, text) {
     const el = document.getElementById(id);
     if (el) el.textContent = text;
-  },
-
-  renderMHStatus(overview) {
-    const ctx = this._ctx("chart-mh-status");
-    if (!ctx || !overview || !overview.length) return;
-
-    const labels = overview.map((s) => s.label);
-    const data = overview.map((s) => s.value);
-    const colors = overview.map((s) =>
-      s.key === "pending" ? PRODUCTION_CONFIG.mhPendingColor : PRODUCTION_CONFIG.onTimeColor
-    );
-
-    this.instances.mhStatus = new Chart(ctx, {
-      type: "doughnut",
-      data: {
-        labels,
-        datasets: [{ data, backgroundColor: colors, borderColor: "#FFFFFF", borderWidth: 2 }],
-      },
-      options: {
-        responsive: true,
-        maintainAspectRatio: false,
-        cutout: "62%",
-        plugins: {
-          legend: {
-            position: window.innerWidth < 640 ? "bottom" : "right",
-            align: "center",
-            labels: {
-              boxWidth: 13,
-              boxHeight: 13,
-              padding: 14,
-              font: { size: 12.5, weight: "600" },
-              generateLabels(chart) {
-                const data = chart.data;
-                if (!data.labels.length || !data.datasets.length) return [];
-                const dataset = data.datasets[0];
-                const total = dataset.data.reduce((a, b) => a + b, 0);
-                return data.labels.map((label, i) => {
-                  const value = dataset.data[i];
-                  const pct = total ? ((value / total) * 100).toFixed(1) : "0.0";
-                  return {
-                    text: `${label} \u2013 ${pct}%`,
-                    fillStyle: dataset.backgroundColor[i],
-                    strokeStyle: dataset.borderColor,
-                    lineWidth: dataset.borderWidth,
-                    // Chart.js's own default generateLabels sets this from
-                    // the same option (see its doughnut/pie overrides) -
-                    // a custom generateLabels has to set it itself, or the
-                    // legend text silently falls back to canvas-default
-                    // black regardless of the dark/light theme.
-                    fontColor: chart.legend.options.labels.color,
-                    hidden: false,
-                    index: i,
-                  };
-                });
-              },
-            },
-          },
-          tooltip: {
-            callbacks: {
-              label(item) {
-                const total = item.dataset.data.reduce((a, b) => a + b, 0);
-                const pct = total ? ((item.raw / total) * 100).toFixed(1) : "0.0";
-                return ` ${item.label}: ${item.raw.toLocaleString()} (${pct}%)`;
-              },
-            },
-          },
-        },
-      },
-    });
   },
 
   renderMHTimeliness(split, unmatchedCount) {
@@ -1009,51 +791,6 @@ const ProductionCharts = {
             grid: { display: false },
             ticks: { font: this.chartFont, precision: 0 },
             title: { display: true, text: "Items handed over", font: this.chartFont },
-          },
-        },
-      },
-    });
-  },
-
-  renderMHFirstPassYield(rows) {
-    const ctx = this._ctx("chart-mh-first-pass-yield");
-    if (!ctx || !rows || !rows.length) return;
-
-    const labels = rows.map((r) => r.label);
-    const data = rows.map((r) => r.value);
-
-    this.instances.mhFirstPassYield = new Chart(ctx, {
-      type: "line",
-      data: {
-        labels,
-        datasets: [{
-          label: "First-pass yield",
-          data,
-          borderColor: PRODUCTION_CONFIG.mhCleanColor,
-          backgroundColor: PRODUCTION_CONFIG.mhCleanColor,
-          tension: 0.25,
-          pointRadius: 3,
-          spanGaps: true,
-        }],
-      },
-      options: {
-        responsive: true,
-        maintainAspectRatio: false,
-        plugins: {
-          legend: { display: false },
-          tooltip: { callbacks: { label: (item) => ` ${item.formattedValue}%` } },
-        },
-        scales: {
-          x: {
-            grid: { display: false },
-            ticks: { font: { family: "IBM Plex Mono, monospace", size: 10 }, maxRotation: 0, autoSkip: true },
-          },
-          y: {
-            beginAtZero: true,
-            max: 100,
-            grid: { display: false },
-            ticks: { font: this.chartFont, callback: (v) => `${v}%` },
-            title: { display: true, text: "First-pass yield", font: this.chartFont },
           },
         },
       },

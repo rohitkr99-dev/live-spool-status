@@ -31,18 +31,16 @@ const PaintingCharts = {
 
   render(store) {
     this.store = store;
-    this.renderFunnel();
     this.renderBottleneck();
     this.renderHistogram();
     this.renderAging();
     this.renderTrend();
     this.setupOutputFilters();
     this.setupBlastingRangeFilter();
-    this.renderAllOutputTrends();
+    this.renderBlastingOutputTrend();
     this.setupBayOutputFilters();
     this.renderBayOutputTrend();
     this.renderProjectInsight();
-    this.renderMaterialInsight();
   },
 
   _formatMetricValue(value, metric) {
@@ -57,64 +55,6 @@ const PaintingCharts = {
       this.instances[key].destroy();
       delete this.instances[key];
     }
-  },
-
-  // ---------------------------------------------------------------
-  // Stage Completion Funnel - horizontal bar, one bar per stage, %
-  // done OF THE SPOOLS THAT STAGE ACTUALLY APPLIES TO (applicable_
-  // count) - not every spool needs internal blasting, external
-  // blasting/primer, or pickling, so a raw count/pct-of-all-RFP-done
-  // would understate how caught-up each stage really is.
-  // ---------------------------------------------------------------
-  renderFunnel() {
-    this.destroy("funnel");
-    const ctx = document.getElementById("chart-funnel");
-    if (!ctx) return;
-
-    const rows = this.store.stageFunnel || [];
-
-    this.instances.funnel = new Chart(ctx, {
-      type: "bar",
-      data: {
-        labels: rows.map((r) => r.stage),
-        datasets: [{
-          label: "% done",
-          data: rows.map((r) => r.pct_of_applicable),
-          backgroundColor: PAINTING_CONFIG.stageColor,
-          maxBarThickness: 34,
-        }],
-      },
-      options: {
-        indexAxis: "y",
-        responsive: true,
-        maintainAspectRatio: false,
-        plugins: {
-          legend: { display: false },
-          datalabels: {
-            display: "auto",
-            formatter: (value, ctx) => {
-              const row = rows[ctx.dataIndex];
-              return value === null ? "n/a" : `${value}% (${row.done_count.toLocaleString("en-US")}/${row.applicable_count.toLocaleString("en-US")})`;
-            },
-          },
-          tooltip: {
-            titleFont: this.chartFont,
-            bodyFont: this.chartFont,
-            callbacks: {
-              label(item) {
-                const row = rows[item.dataIndex];
-                if (row.pct_of_applicable === null) return " No spools this stage applies to";
-                return ` ${row.done_count.toLocaleString("en-US")} of ${row.applicable_count.toLocaleString("en-US")} applicable spools (${row.pct_of_applicable}%)`;
-              },
-            },
-          },
-        },
-        scales: {
-          x: { beginAtZero: true, max: 100, grid: { display: false }, ticks: { font: this.chartFont, callback: (v) => `${v}%` }, title: { display: true, text: "% done, of applicable spools", font: this.chartFont } },
-          y: { grid: { display: false }, ticks: { font: { ...this.chartFont, size: 12 } } },
-        },
-      },
-    });
   },
 
   // ---------------------------------------------------------------
@@ -424,11 +364,11 @@ const PaintingCharts = {
   setupOutputFilters() {
     this._wireFilterGroup("output-metric-filter", "metric", (value) => {
       this.outputMetric = value;
-      this.renderAllOutputTrends();
+      this.renderBlastingOutputTrend();
     });
     this._wireFilterGroup("output-period-filter", "granularity", (value) => {
       this.outputGranularity = value;
-      this.renderAllOutputTrends();
+      this.renderBlastingOutputTrend();
     });
   },
 
@@ -460,60 +400,6 @@ const PaintingCharts = {
     return date.toLocaleDateString("en-US", { day: "numeric", month: "short" });
   },
 
-  renderAllOutputTrends() {
-    this.outputStages.forEach(([stage]) => this.renderOutputTrend(stage));
-    this.renderBlastingOutputTrend();
-  },
-
-  renderOutputTrend(stage) {
-    const key = `output_${stage}`;
-    this.destroy(key);
-    const ctx = document.getElementById(`chart-output-${stage}`);
-    if (!ctx) return;
-
-    const hintEl = document.getElementById(`chart-output-${stage}-hint`);
-    const metricLabel = this.outputMetric === "surface_area" ? "Surface area (m²)" : "Spool count";
-    if (hintEl) hintEl.textContent = `${metricLabel}, by ${this.outputGranularity.toLowerCase()}`;
-
-    const stageData = (this.store.stageOutputTrend || {})[stage] || {};
-    const rows = stageData[this._granularityKey(this.outputGranularity)] || [];
-    const rawKeys = rows.map((r) => r.period);
-    const labels = rawKeys.map((raw) => this._formatPeriodLabel(raw, this.outputGranularity));
-    const data = rows.map((r) => r[this.outputMetric] || 0);
-
-    this.instances[key] = new Chart(ctx, {
-      type: "bar",
-      data: {
-        labels,
-        datasets: [{ label: metricLabel, data, backgroundColor: PAINTING_CONFIG.stageColor, borderRadius: 4, maxBarThickness: 28 }],
-      },
-      options: {
-        responsive: true,
-        maintainAspectRatio: false,
-        scales: {
-          x: { grid: { display: false }, ticks: { font: { family: "IBM Plex Mono, monospace", size: 9.5 }, autoSkip: true, maxRotation: 0 } },
-          y: { beginAtZero: true, grid: { display: false }, ticks: { font: this.chartFont }, title: { display: true, text: metricLabel, font: this.chartFont } },
-        },
-        plugins: {
-          legend: { display: false },
-          datalabels: {
-            formatter: (v) => (v === 0 ? "" : this._formatMetricValue(v, this.outputMetric)),
-          },
-          tooltip: {
-            titleFont: this.chartFont,
-            bodyFont: this.chartFont,
-            callbacks: {
-              title(items) {
-                const raw = rawKeys[items[0].dataIndex];
-                return raw;
-              },
-            },
-          },
-        },
-      },
-    });
-  },
-
   // ---------------------------------------------------------------
   // Internal vs External Blasting - combined into a single diverging
   // ("butterfly") chart per the person (2026-09-04): "Internal &
@@ -530,8 +416,8 @@ const PaintingCharts = {
   // extends left), External as positive (extends right) - both
   // stacked on the same y category so they sit directly opposite each
   // other, plus a combined-total label drawn at the center (x=0) of
-  // each row by sumLabelPlugin below. Shows the most recent ~20
-  // periods by default (tall enough to read all of them - see
+  // each row by sumLabelPlugin below. Shows the most recent 12
+  // periods by default (kept short 2026-12-22 - see
   // renderBlastingOutputTrend()'s dynamic canvas height below); the
   // From/To range selects (blasting-range-from/-to) let the person
   // widen or narrow that window, same UI pattern as dashboard.html's
@@ -622,9 +508,9 @@ const PaintingCharts = {
       && periods.includes(this.blastingRangeTo);
 
     if (!rangeStillValid) {
-      const last20 = periods.slice(-20);
-      this.blastingRangeFrom = last20[0] ?? null;
-      this.blastingRangeTo = last20[last20.length - 1] ?? null;
+      const recent = periods.slice(-12);
+      this.blastingRangeFrom = recent[0] ?? null;
+      this.blastingRangeTo = recent[recent.length - 1] ?? null;
     }
 
     const fromSelect = document.getElementById("blasting-range-from");
@@ -661,7 +547,7 @@ const PaintingCharts = {
     // value, same "chart.js horizontal-bar sizing" math as every
     // other horizontal chart on this site.
     const bodyEl = ctx.parentElement;
-    if (bodyEl) bodyEl.style.minHeight = `${Math.max(340, rows.length * 34 + 90)}px`;
+    if (bodyEl) bodyEl.style.minHeight = `${Math.max(300, rows.length * 24 + 90)}px`;
 
     this.instances.blasting = new Chart(ctx, {
       type: "bar",
@@ -673,7 +559,7 @@ const PaintingCharts = {
             data: internalData,
             backgroundColor: PAINTING_CONFIG.blastingColors.internal,
             borderRadius: 4,
-            maxBarThickness: 22,
+            maxBarThickness: 16,
             datalabels: {
               // The global bar-chart default (anchor:"end", align:"end"
               // - see chartTheme.js) means "the far/outer tip" for a
@@ -695,7 +581,7 @@ const PaintingCharts = {
             data: externalData,
             backgroundColor: PAINTING_CONFIG.blastingColors.external,
             borderRadius: 4,
-            maxBarThickness: 22,
+            maxBarThickness: 16,
             datalabels: {
               formatter: (v) => (v === 0 ? "" : this._formatMetricValue(v, this.outputMetric)),
             },
@@ -748,22 +634,16 @@ const PaintingCharts = {
   },
 
   // ---------------------------------------------------------------
-  // Output by Bay - which bay (Bay-4 / Bay-6 / Bay-6 Auto) produced how
-  // much, per day/week/month, one process at a time. A standalone
-  // chart (own process/metric/period selectors, independent of the six
-  // Process Output Over Time charts above) built directly from
-  // bay_output_trend in the bundle - one Chart.js dataset per bay so
-  // they're visually compared side by side rather than summed.
+  // Output by Bay - which bay produced how much, per day/week/month,
+  // one process at a time (own process/metric/period selectors), from
+  // bay_output_trend in the bundle. Spools without a bay are the "No
+  // bay" bar, so the total above each group is the whole process; the
+  // separate Primer / Pickling / PDI charts were folded in here
+  // (2026-12-22).
   //
-  // Data labels (2026-09-04, per the person): unlike the Blasting
-  // butterfly chart, these bars are GROUPED side by side per period,
-  // not stacked - so there's no single "top of stack" pixel to draw a
-  // combined-total label at. groupTotalPlugin below finds the tallest
-  // bar in each period's group and draws the total just above IT
-  // instead, same dark-pill visual language as the Blasting chart's
-  // own sum badge (PAINTING_CONFIG.blastingColors.sumLabelBg) so a
-  // "combined total" reads the same way wherever it appears on this
-  // page.
+  // Stacked by bay (2026-12-22; was side by side, unreadable at 38
+  // weeks x 4 bars). groupTotalPlugin draws the combined total above
+  // each stack, same dark pill as the Blasting chart's sum badge.
   // ---------------------------------------------------------------
   groupTotalPlugin: {
     id: "groupTotals",
@@ -786,12 +666,7 @@ const PaintingCharts = {
         });
         if (!isFinite(topY)) return;
         const x = scales.x.getPixelForValue(i);
-        // 28px, not a smaller gap - confirmed live in the browser
-        // (same lesson as the Blasting chart's sum badge): the tallest
-        // bar's OWN datalabel already occupies roughly topY-16 to
-        // topY-4 (global bar default: offset 4 + the label's own text
-        // height), so anything closer than ~28px collides with it.
-        const y = topY - 28;
+        const y = topY - 11;
         const text = total.toLocaleString("en-US");
         const boxW = ctx.measureText(text).width + 10;
         const boxH = 15;
@@ -839,10 +714,14 @@ const PaintingCharts = {
     const datasets = bays.map((bay, i) => ({
       label: bay,
       data: rows.map((r) => (r[bay] ? r[bay][this.bayOutputMetric] || 0 : 0)),
-      backgroundColor: PAINTING_CONFIG.projectPalette[i % PAINTING_CONFIG.projectPalette.length],
-      borderRadius: 4,
+      backgroundColor: bay === "No bay" ? PAINTING_CONFIG.noBayColor : PAINTING_CONFIG.projectPalette[i % PAINTING_CONFIG.projectPalette.length],
+      borderRadius: 2,
       maxBarThickness: 28,
       datalabels: {
+        anchor: "center",
+        align: "center",
+        offset: 0,
+        color: "#FFFFFF",
         formatter: (v) => (v === 0 ? "" : this._formatMetricValue(v, this.bayOutputMetric)),
       },
     }));
@@ -856,10 +735,9 @@ const PaintingCharts = {
       options: {
         responsive: true,
         maintainAspectRatio: false,
-        layout: { padding: { top: 42 } },
         scales: {
-          x: { grid: { display: false }, ticks: { font: { family: "IBM Plex Mono, monospace", size: 9.5 }, autoSkip: true, maxRotation: 0 } },
-          y: { beginAtZero: true, grid: { display: false }, ticks: { font: this.chartFont }, title: { display: true, text: metricLabel, font: this.chartFont } },
+          x: { stacked: true, grid: { display: false }, ticks: { font: { family: "IBM Plex Mono, monospace", size: 9.5 }, autoSkip: true, maxRotation: 0 } },
+          y: { stacked: true, beginAtZero: true, grace: "12%", grid: { display: false }, ticks: { font: this.chartFont }, title: { display: true, text: metricLabel, font: this.chartFont } },
         },
         plugins: {
           legend: { position: "top", align: "end", labels: { font: this.chartFont, boxWidth: 10, usePointStyle: true, pointStyle: "circle" } },
@@ -936,52 +814,6 @@ const PaintingCharts = {
         scales: {
           x: { beginAtZero: true, grid: { display: false }, ticks: { font: this.chartFont }, title: { display: true, text: "Working days", font: this.chartFont } },
           y: { grid: { display: false }, ticks: { font: { ...this.chartFont, size: 11 } } },
-        },
-      },
-    });
-  },
-
-  renderMaterialInsight() {
-    this.destroy("materialInsight");
-    const ctx = document.getElementById("chart-material-insight");
-    if (!ctx) return;
-
-    const rows = (this.store.materialInsight || []).filter((r) => r.median_cycle_days !== null);
-
-    this.instances.materialInsight = new Chart(ctx, {
-      type: "bar",
-      data: {
-        labels: rows.map((r) => r.material),
-        datasets: [{
-          label: "Median cycle days",
-          data: rows.map((r) => r.median_cycle_days),
-          backgroundColor: rows.map((r) => (r.median_cycle_days > PAINTING_CONFIG.idealCycleDays ? PAINTING_CONFIG.overIdealColor : PAINTING_CONFIG.idealLineColor)),
-          maxBarThickness: 34,
-        }],
-      },
-      plugins: [this.idealLinePlugin],
-      options: {
-        indexAxis: "y",
-        responsive: true,
-        maintainAspectRatio: false,
-        plugins: {
-          legend: { display: false },
-          idealLine: { value: PAINTING_CONFIG.idealCycleDays },
-          datalabels: { display: "auto", formatter: (v) => `${v}d` },
-          tooltip: {
-            titleFont: this.chartFont,
-            bodyFont: this.chartFont,
-            callbacks: {
-              label(item) {
-                const row = rows[item.dataIndex];
-                return ` Median ${row.median_cycle_days}d · ${row.spool_count} spool(s) · ${row.pdi_cleared_count} cleared`;
-              },
-            },
-          },
-        },
-        scales: {
-          x: { beginAtZero: true, grid: { display: false }, ticks: { font: this.chartFont }, title: { display: true, text: "Working days", font: this.chartFont } },
-          y: { grid: { display: false }, ticks: { font: { ...this.chartFont, size: 12 } } },
         },
       },
     });

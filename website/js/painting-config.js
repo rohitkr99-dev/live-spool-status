@@ -60,6 +60,7 @@ const PAINTING_CONFIG = {
   // colours - same qualitative palette as config.js -> projectPalette
   // / packing-config.js -> projectPalette. Re-stepped 2026-09-20 to
   // match (same dataviz-validator fixes; cycling gap still unfixed).
+  noBayColor: "#8A93A3",
   projectPalette: [
     "#0c2dd5", "#A82E30", "#00948a", "#b78612",
     "#6E5FD1", "#1F8A55", "#8A3E82", "#7b88d8",

@@ -15,7 +15,7 @@ Covers both halves:
     bay instead of totalled.
 """
 
-from painting.summary import _canonical_bay, build_bay_output_trend
+from painting.summary import _canonical_bay, build_bay_output_trend, build_stage_output_trend
 
 
 def _record(bay_no=None, internal_blasting_date=None, primer_date=None, surface_area=1.0):
@@ -55,6 +55,10 @@ def test_canonical_bay_na_is_none():
     assert _canonical_bay("na") is None
 
 
+def test_canonical_bay_zero_is_none():
+    assert _canonical_bay("0") is None
+
+
 def test_canonical_bay_blank_or_missing_is_none():
     assert _canonical_bay(None) is None
     assert _canonical_bay("") is None
@@ -64,14 +68,14 @@ def test_canonical_bay_blank_or_missing_is_none():
 # build_bay_output_trend()
 # ---------------------------------------------------------------
 
-def test_bays_list_is_sorted_and_excludes_unassigned():
+def test_bays_list_is_sorted_with_unassigned_last():
     merged = [
         _record(bay_no="BAY-6", internal_blasting_date="2026-01-05"),
         _record(bay_no="BAY-4", internal_blasting_date="2026-01-05"),
-        _record(bay_no=None, internal_blasting_date="2026-01-05"),  # unassigned - not a bay
+        _record(bay_no=None, internal_blasting_date="2026-01-05"),  # unassigned
     ]
     result = build_bay_output_trend(merged)
-    assert result["bays"] == ["BAY-4", "BAY-6"]
+    assert result["bays"] == ["BAY-4", "BAY-6", "No bay"]
 
 
 def test_daily_counts_split_by_bay():
@@ -125,11 +129,30 @@ def test_each_process_grouped_independently():
     assert result["stages"]["primer"]["daily"][0]["period"] == "2026-01-10"
 
 
-def test_no_bays_returns_empty_list_and_no_rows():
+def test_unassigned_spools_count_under_no_bay():
     merged = [_record(bay_no=None, internal_blasting_date="2026-01-05")]
     result = build_bay_output_trend(merged)
-    assert result["bays"] == []
-    assert result["stages"]["internal_blasting"]["daily"] == []
+    assert result["bays"] == ["No bay"]
+    assert result["stages"]["internal_blasting"]["daily"][0]["No bay"]["count"] == 1
+
+
+def test_undated_unassigned_spools_add_no_bay():
+    assert build_bay_output_trend([_record(bay_no=None)])["bays"] == []
+
+
+def test_bays_add_up_to_the_process_total():
+    merged = [
+        _record(bay_no=bay, primer_date=day, surface_area=1.25)
+        for bay in ("BAY-4", "BAY-6", None)
+        for day in ("2026-01-05", "2026-01-06", "2026-02-10")
+    ]
+    by_bay = build_bay_output_trend(merged)
+    totals = build_stage_output_trend(merged)["primer"]
+    for period in ("daily", "weekly", "monthly"):
+        rows = by_bay["stages"]["primer"][period]
+        assert [(r["period"], sum(r[b]["count"] for b in by_bay["bays"])) for r in rows] == [
+            (r["period"], r["count"]) for r in totals[period]
+        ]
 
 
 def test_weekly_and_monthly_also_split_by_bay():

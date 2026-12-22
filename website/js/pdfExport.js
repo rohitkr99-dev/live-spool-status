@@ -2,7 +2,7 @@
  * pdfExport.js
  * ---------------------------------------------------------
  * "Export Charts to PDF" - bundles every chart currently on screen
- * (Overview, Stage Activity, Stage Throughput, Stage Ageing Summary)
+ * (Overview, Stage Activity, Stage Ageing Summary)
  * into a single downloadable PDF. Deliberately does NOT include the
  * spool-wise tables - charts only.
  *

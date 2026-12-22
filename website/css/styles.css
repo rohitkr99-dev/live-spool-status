@@ -1079,41 +1079,7 @@ a { color: inherit; }
 
 @media (max-width: 900px) {
   .activity-charts-grid { grid-template-columns: 1fr; }
-}
-
-/* =====================================================
-   STAGE THROUGHPUT
-   ===================================================== */
-
-.stage-throughput-section {
-  margin-bottom: 28px;
-}
-
-.stage-throughput-section .charts-grid__head {
-  margin-bottom: 12px;
-  flex-wrap: wrap;
-  gap: 12px;
-}
-
-.stage-throughput-controls {
-  display: flex;
-  align-items: flex-end;
-  gap: 20px;
-  flex-wrap: wrap;
-}
-
-.stage-throughput-control {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.stage-throughput-control__label {
-  font-size: 11px;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: var(--frost-faint);
+  .activity-filter { flex-wrap: wrap; }
 }
 
 /* =====================================================
@@ -1509,7 +1475,7 @@ a { color: inherit; }
    page assembles itself rather than popping in at once.
    ===================================================== */
 
-.kpi-card, .fabline-section, .chart-card, .stage-throughput-section .chart-card,
+.kpi-card, .fabline-section, .chart-card,
 .tables-section {
   opacity: 0;
   transform: translateY(14px);
